@@ -196,6 +196,7 @@
     },
     {
       "text": "Name a team or school that the Nottingham High School rugby, cricket or hockey team played against in the 2021\u201322 season",
+      "lenient": true,
       "answers": [
         {"name": "Loughborough Grammar", "tier": 1, "aliases": ["Loughborough Grammar School"]},
         {"name": "Trent College", "tier": 1, "aliases": ["Trent"]},
@@ -219,7 +220,7 @@
         {"name": "Hill House", "tier": 4, "aliases": ["Hill House School"]},
         {"name": "Eastbourne College", "tier": 4, "aliases": ["Eastbourne"]},
         {"name": "Newcastle-under-Lyme", "tier": 5, "aliases": ["Newcastle-under-Lyme School", "Newcastle", "NULS"]},
-        {"name": "King Edward VI Stratford", "tier": 5, "aliases": ["King Edward VI School Stratford", "KES Stratford", "Stratford"]},
+        {"name": "King Edward VI Stratford", "tier": 5, "aliases": ["King Edward VI School Stratford", "KES Stratford", "Stratford", "Stratford upon Avon", "King Edward VI Stratford upon Avon"]},
         {"name": "St Peter's York", "tier": 5, "aliases": ["St Peter's", "Saint Peter's York", "St Peter's School York"]},
         {"name": "Abbotsholme", "tier": 5, "aliases": ["Abbotsholme School"]},
         {"name": "Hills Road", "tier": 5, "aliases": ["Hills Road Sixth Form College"]},

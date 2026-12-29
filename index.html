@@ -290,6 +290,7 @@ function match(p, raw) {
   if (!n) return null;
   for (const a of p.answers)
     if ([a.name, ...(a.aliases || [])].some(x => norm(x) === n)) return {answer: a, exact: true};
+  if (p.lenient) return lenientMatch(p, raw);
   if (n.length < 4) return null;
   const limit = n.length >= 8 ? 2 : 1;
   let best = null, bestD = limit + 1, tie = false;
@@ -299,6 +300,40 @@ function match(p, raw) {
     else if (d === bestD && d <= limit) tie = true;
   }
   return best && !tie ? {answer: best, exact: false} : null;
+}
+
+/* Forgiving matching for prompts marked "lenient": true. Ignores filler words, accepts a
+   distinctive word or the start of a name, and allows more typos. Anything that is not an
+   exact hit still goes through the "did you mean" confirm step; ambiguous input is rejected. */
+function words(s) {
+  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’]/g, '').replace(/\bsaint\b/g, 'st').replace(/\brd\b/g, 'road').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(the|of|school|college|sixth form|xi|team)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+function lenientMatch(p, raw) {
+  const w = words(raw), n = w.join('');
+  if (n.length < 3) return null;
+  const lim = Math.max(1, Math.floor(n.length / 4));
+  let best = null, bestD = Infinity, tie = false;
+  for (const a of p.answers) {
+    let d = Infinity;
+    for (const v of [a.name, ...(a.aliases || [])]) {
+      const vw = words(v), vn = vw.join('');
+      if (!vn) continue;
+      const fd = dist(n, vn);
+      if (fd <= lim) d = Math.min(d, fd);
+      if (n.length >= 4 && vn.startsWith(n)) d = Math.min(d, 0.75);
+      if (w.length === 1) for (const t of vw) {
+        if (t.length < 4) continue;
+        if (t === n) d = Math.min(d, 0.5);
+        else if (n.length >= 4 && t.startsWith(n)) d = Math.min(d, 0.75);
+        else if (n.length >= 5 && dist(n, t) <= lim) d = Math.min(d, dist(n, t) + 0.5);
+      }
+    }
+    if (d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && d < Infinity) tie = true;
+  }
+  return best && !tie ? {answer: best, exact: bestD === 0} : null;
 }
 
 init();
