@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladrino's Rarefied</title>
+<meta name="claude:search" content="A timed trivia party game. Players get a series of Name a ___ prompts with 25 seconds each and type one answer; rarer answers score more points and lift a hot-air balloon higher through a dusk sky to the stars. Ends with a score, a copyable result and the full list of accepted answers. A rarity quiz, similar in genre to obscure-answer trivia games.">
+<style>
+:root{--ink:#1d1730;--paper:#fff8ee;--muted:#6b6480;--accent:#e4572e;--line:#e6dccb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:#05040f}
+#sky{position:fixed;left:0;top:0;width:100%;height:800vh;z-index:-3;
+  background:linear-gradient(to top,#f7b267 0,#f4845f 5%,#c06c84 12%,#6c5b7b 24%,#355c7d 40%,#1b2a4e 60%,#0a0820 82%,#05040f 100%);
+  transform:translateY(-700vh);transition:transform 2.6s cubic-bezier(.3,.7,.2,1)}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:22vh;background:#2b1d3a;
+  clip-path:polygon(0 60%,12% 35%,25% 55%,40% 20%,55% 50%,70% 30%,85% 55%,100% 25%,100% 100%,0 100%)}
+#stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 2.6s;
+  background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);
+  background-size:90px 90px,140px 140px;background-position:10px 20px,60px 90px}
+#balloon{position:fixed;right:6vw;top:34vh;width:70px;z-index:-1;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(2deg)}}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:16px 20px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#hud[hidden]{display:none}
+#hud small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+#hud b{font-size:24px;font-variant-numeric:tabular-nums}
+#dots{display:flex;gap:6px}
+#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+#dots i.done{background:#fff}
+#dots i.now{background:var(--accent)}
+main{max-width:560px;margin:0 auto;padding:4vh 20px 60px}
+.card{background:var(--paper);border-radius:18px;padding:26px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+h1{font-size:clamp(44px,12vw,72px);margin:0;font-style:italic;letter-spacing:-.02em}
+h2{font-size:clamp(26px,7vw,36px);margin:6px 0 10px;line-height:1.1}
+.label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
+p{line-height:1.5;margin:10px 0}
+.muted{color:var(--muted)}
+button,.btn{font:inherit;font-size:19px;padding:13px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;min-height:48px}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:16px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:21px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+#bar{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+#bar.low i{background:var(--accent)}
+#msg{min-height:1.5em;margin:12px 0 0;color:var(--accent);font-family:system-ui,sans-serif;font-size:15px}
+.tier{font-size:clamp(30px,9vw,46px);font-style:italic;margin:4px 0}
+.pop{animation:pop .5s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.big{font-size:64px;font-variant-numeric:tabular-nums;line-height:1}
+.emoji{font-size:26px;letter-spacing:4px;margin:14px 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:first-child{flex:1}
+.answers{max-height:220px;overflow:auto;margin:10px 0 0;padding:0;list-style:none;font-family:system-ui,sans-serif;font-size:15px}
+.answers li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px}
+.answers li.you{background:#ffe3d6;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.file{font-family:system-ui,sans-serif;font-size:14px;margin-top:22px}
+@media (prefers-reduced-motion:reduce){#sky,#stars{transition:none}#balloon,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="sky"><div id="hills"></div></div>
+<div id="stars"></div>
+<svg id="balloon" viewBox="0 0 70 110" aria-hidden="true">
+  <ellipse cx="35" cy="36" rx="30" ry="34" fill="#e4572e"/>
+  <path d="M35 2c-12 10-12 58 0 68M35 2c12 10 12 58 0 68" fill="none" stroke="#fff8ee" stroke-width="3"/>
+  <path d="M18 64l10 26M52 64L42 90" stroke="#fff8ee" stroke-width="2"/>
+  <rect x="26" y="90" width="18" height="14" rx="3" fill="#7a4a2b"/>
+</svg>
+<div id="hud" hidden>
+  <div><small>Altitude</small><b id="alt">0 m</b></div>
+  <div id="dots"></div>
+  <div style="text-align:right"><small>Score</small><b id="score">0</b></div>
+</div>
+<main id="app"></main>
+
+<script>
+const GAME_NAME = "Ladrino's Rarefied";
+const M_PER_POINT = 1000;
+const TIERS = {
+  1:{name:'Common Ground',pts:1, color:'#9c7b54',emoji:'🟫',line:'The first thing most people would say.'},
+  2:{name:'False Summit', pts:2.5, color:'#d9822b',emoji:'🟧',line:'It felt clever. Everyone else thought so too.'},
+  3:{name:'Treetops',     pts:4, color:'#4f9d69',emoji:'🟩',line:'A solid answer, with plenty of company.'},
+  4:{name:'Cloud Line',   pts:6, color:'#8aa6c1',emoji:'⬜',line:'Above the crowd. Not many came up with that.'},
+  5:{name:'Thin Air',     pts:8, color:'#3d6fb6',emoji:'🟦',line:'Very few people get up here.'},
+  6:{name:'Starlight',    pts:10,color:'#d9a400',emoji:'⭐',line:'About as high as this prompt goes.'}
+};
+const MISS = {name:'Grounded',pts:0,color:'#555',emoji:'⬛',line:'The clock ran out before anything took off.'};
+const STORE = 'rarefied.questions';
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+
+let data = null, run = null, raf = 0, shownAlt = 0;
+
+/* ---------- questions file ---------- */
+function validate(d) {
+  if (!d || !Array.isArray(d.prompts) || !d.prompts.length) throw new Error('The file needs a "prompts" list with at least one prompt.');
+  d.prompts.forEach((p, i) => {
+    if (!p.text || !Array.isArray(p.answers) || !p.answers.length) throw new Error(`Prompt ${i + 1} needs "text" and a non-empty "answers" list.`);
+    p.answers.forEach(a => {
+      if (!a.name || !TIERS[a.tier]) throw new Error(`Prompt ${i + 1} ("${p.text}"): every answer needs a "name" and a "tier" from 1 to 6.`);
+    });
+  });
+  return d;
+}
+async function init() {
+  try {
+    const r = await fetch('questions.json', {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    data = validate(await r.json());
+  } catch (e) {
+    try { data = validate(JSON.parse(localStorage.getItem(STORE))); } catch (_) { data = null; }
+    if (e instanceof Error && e.message && !(e instanceof TypeError) && !(e instanceof SyntaxError)) return home(e.message);
+    if (e instanceof SyntaxError) return home('questions.json is not valid JSON: ' + e.message);
+  }
+  home();
+}
+function pickFile(file) {
+  file.text().then(t => {
+    data = validate(JSON.parse(t));
+    localStorage.setItem(STORE, t);
+    home();
+  }).catch(e => home('Could not use that file: ' + e.message));
+}
+
+/* ---------- scene ---------- */
+function setScene(frac) {
+  frac = Math.max(0, Math.min(1, frac));
+  $('#sky').style.transform = `translateY(${-700 * (1 - frac)}vh)`;
+  $('#stars').style.opacity = Math.max(0, (frac - .35) / .65);
+}
+function countAlt(to) {
+  const from = shownAlt, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 2400;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    shownAlt = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    $('#alt').textContent = fmt(shownAlt) + ' m';
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function hud() {
+  $('#hud').hidden = !run;
+  if (!run) return;
+  $('#score').textContent = run.score;
+  $('#dots').innerHTML = run.prompts.map((_, i) =>
+    `<i class="${i < run.results.length ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('');
+}
+
+/* ---------- screens ---------- */
+function home(error) {
+  cancelAnimationFrame(raf); run = null; shownAlt = 0; hud(); setScene(0);
+  const n = data ? Math.min(data.promptsPerRun || 7, data.prompts.length) : 0;
+  app.innerHTML = `<div class="card">
+    <h1>${esc(GAME_NAME)}</h1>
+    <p class="label">Rarer answers rise higher</p>
+    ${data ? `<p>${n} prompt${n === 1 ? '' : 's'}, ${data.secondsPerPrompt || 25} seconds each, one answer per prompt.
+      The obvious answer barely leaves the ground. The one almost nobody thinks of takes you to the stars.</p>
+      <div class="row"><button id="go">Lift off</button></div>`
+    : `<p>No questions loaded yet. Choose your <b>questions.json</b> file to start.</p>`}
+    ${error ? `<p id="msg" role="alert">${esc(error)}</p>` : ''}
+    ${data ? '' : `<p class="file muted"><label>Questions file:
+      <input type="file" id="file" accept=".json,application/json"></label></p>`}
+  </div>`;
+  if (!data) $('#file').onchange = e => e.target.files[0] && pickFile(e.target.files[0]);
+  if (data) { $('#go').onclick = start; $('#go').focus(); }
+}
+
+function start() {
+  const pool = data.prompts.slice();
+  if (data.shuffle) for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const prompts = pool.slice(0, Math.min(data.promptsPerRun || 7, pool.length));
+  run = {prompts, i: 0, score: 0, results: [], max: prompts.length * 10, secs: data.secondsPerPrompt || 25};
+  ask();
+}
+
+function ask() {
+  const p = run.prompts[run.i];
+  let pending = null;
+  hud();
+  app.innerHTML = `<div class="card pop">
+    <div class="label">Prompt ${run.i + 1} of ${run.prompts.length}</div>
+    <h2>${esc(p.text)}</h2>
+    <form class="row" id="f" autocomplete="off">
+      <input type="text" id="in" aria-label="Your answer" placeholder="Type one answer" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button id="sub" disabled>Rise</button>
+    </form>
+    <div id="bar"><i></i></div>
+    <p class="muted" style="margin:8px 0 0;font-family:system-ui,sans-serif;font-size:14px"><span id="secs">${run.secs}</span> seconds left</p>
+    <p id="msg" aria-live="polite"></p>
+  </div>`;
+  const input = $('#in'), msg = $('#msg');
+  input.focus();
+  input.oninput = () => { $('#sub').disabled = !input.value.trim(); };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const raw = input.value.trim();
+    if (!raw) return;
+    if (pending && norm(raw) === norm(pending.name)) return land(pending, raw);
+    const m = match(p, raw);
+    if (!m) { pending = null; msg.textContent = `No match for “${raw}”. Keep trying, the clock is still running.`; return; }
+    if (m.exact) return land(m.answer, raw);
+    pending = m.answer; input.value = m.answer.name;
+    msg.textContent = `Did you mean “${m.answer.name}”? Press Enter again to confirm, or edit it.`;
+  };
+  const t0 = Date.now(), total = run.secs * 1000;
+  const tick = () => {
+    const left = total - (Date.now() - t0);
+    if (left <= 0) return land(null, input.value.trim());
+    $('#bar i').style.transform = `scaleX(${left / total})`;
+    $('#bar').classList.toggle('low', left < 5000);
+    $('#secs').textContent = Math.ceil(left / 1000);
+    raf = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(raf); tick();
+}
+
+function land(answer, typed) {
+  cancelAnimationFrame(raf);
+  const p = run.prompts[run.i], t = answer ? TIERS[answer.tier] : MISS;
+  run.score += t.pts;
+  run.results.push({prompt: p, answer, typed});
+  run.i++;
+  hud(); setScene(run.score / run.max); countAlt(run.score * M_PER_POINT);
+  const last = run.i >= run.prompts.length;
+  app.innerHTML = `<div class="card pop" aria-live="polite">
+    <div class="label">${answer ? 'You reached' : 'Out of time'}</div>
+    <div class="tier" style="color:${t.color}">${t.name}</div>
+    <p style="font-size:22px;margin:4px 0">${answer ? '“' + esc(answer.name) + '”' : '—'}</p>
+    <p><b>+${t.pts} point${t.pts === 1 ? '' : 's'}</b>${answer ? ` · up ${fmt(t.pts * M_PER_POINT)} m` : ''}</p>
+    <p class="muted">${esc(answer && answer.fact ? answer.fact : t.line)}</p>
+    <div class="row"><button id="next">${last ? 'See results' : 'Next prompt'}</button></div>
+  </div>`;
+  $('#next').onclick = last ? finish : ask;
+  $('#next').focus();
+}
+
+function finish() {
+  const r = run, emojis = r.results.map(x => (x.answer ? TIERS[x.answer.tier] : MISS).emoji).join('');
+  const share = `${GAME_NAME}\n${r.score}/${r.max} · ${fmt(r.score * M_PER_POINT)} m\n\n${emojis}`;
+  hud();
+  app.innerHTML = `<div class="card pop">
+    <div class="label">Flight complete</div>
+    <div class="big">${r.score}<span style="font-size:24px" class="muted"> / ${r.max}</span></div>
+    <p>Peak altitude <b>${fmt(r.score * M_PER_POINT)} m</b></p>
+    <div class="emoji" aria-hidden="true">${emojis}</div>
+    <div class="row"><button id="copy">Copy result</button><button class="ghost" id="again">Play again</button></div>
+    <p class="label" style="margin-top:28px">Your answers · tap a row to see every accepted answer</p>
+    ${r.results.map((x, i) => {
+      const t = x.answer ? TIERS[x.answer.tier] : MISS;
+      const list = x.prompt.answers.slice().sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
+      return `<details><summary>
+          <span><span class="muted">${i + 1}. ${esc(x.prompt.text)}</span><br><b>${x.answer ? esc(x.answer.name) : 'No answer'}</b></span>
+          <b style="color:${t.color}">+${t.pts}</b></summary>
+        <ul class="answers">${list.map(a => `<li class="${a === x.answer ? 'you' : ''}">
+          <span><span class="dot" style="background:${TIERS[a.tier].color}"></span>${esc(a.name)}${a === x.answer ? ' (you)' : ''}</span>
+          <span>${TIERS[a.tier].pts}</span></li>`).join('')}</ul></details>`;
+    }).join('')}
+  </div>`;
+  $('#again').onclick = () => home();
+  $('#copy').onclick = async e => {
+    try { await navigator.clipboard.writeText(share); e.target.textContent = 'Copied'; }
+    catch (_) { e.target.textContent = 'Copy failed'; }
+  };
+}
+
+/* ---------- answer matching ---------- */
+function norm(s) {
+  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^\s*(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+}
+function dist(a, b) {
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function match(p, raw) {
+  const n = norm(raw);
+  if (!n) return null;
+  for (const a of p.answers)
+    if ([a.name, ...(a.aliases || [])].some(x => norm(x) === n)) return {answer: a, exact: true};
+  if (p.lenient) return lenientMatch(p, raw);
+  if (n.length < 4) return null;
+  const limit = n.length >= 8 ? 2 : 1;
+  let best = null, bestD = limit + 1, tie = false;
+  for (const a of p.answers) {
+    const d = Math.min(...[a.name, ...(a.aliases || [])].map(x => dist(n, norm(x))));
+    if (d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && d <= limit) tie = true;
+  }
+  return best && !tie ? {answer: best, exact: false} : null;
+}
+
+/* Forgiving matching for prompts marked "lenient": true. Ignores filler words, accepts a
+   distinctive word or the start of a name, and allows more typos. Anything that is not an
+   exact hit still goes through the "did you mean" confirm step; ambiguous input is rejected. */
+function words(s) {
+  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’]/g, '').replace(/\bsaint\b/g, 'st').replace(/\brd\b/g, 'road').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(the|of|school|college|sixth form|xi|team)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+function lenientMatch(p, raw) {
+  const w = words(raw), n = w.join('');
+  if (n.length < 3) return null;
+  const lim = Math.max(1, Math.floor(n.length / 4));
+  let best = null, bestD = Infinity, tie = false;
+  for (const a of p.answers) {
+    let d = Infinity;
+    for (const v of [a.name, ...(a.aliases || [])]) {
+      const vw = words(v), vn = vw.join('');
+      if (!vn) continue;
+      const fd = dist(n, vn);
+      if (fd <= lim) d = Math.min(d, fd);
+      if (n.length >= 4 && vn.startsWith(n)) d = Math.min(d, 0.75);
+      if (w.length === 1) for (const t of vw) {
+        if (t.length < 4) continue;
+        if (t === n) d = Math.min(d, 0.5);
+        else if (n.length >= 4 && t.startsWith(n)) d = Math.min(d, 0.75);
+        else if (n.length >= 5 && dist(n, t) <= lim) d = Math.min(d, dist(n, t) + 0.5);
+      }
+    }
+    if (d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && d < Infinity) tie = true;
+  }
+  return best && !tie ? {answer: best, exact: bestD === 0} : null;
+}
+
+init();
+</script>
+</body>
+</html>
