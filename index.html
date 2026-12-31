@@ -1,967 +1,342 @@
-<!doctype html>
-<html lang="en-GB">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Happy New Year Lads — a live countdown to midnight on 1 January 2027, London time, with tap-anywhere fireworks." />
-    <link rel="icon" href="data:," />
-    <title>Happy New Year Lads</title>
-    <style>
-      /* Phone tap targets: at least 36px tall. */
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
-      /* The phone host's bottom bar covers the end of the page; it reports its
-         height as --bottom-padding, and on iPhone as the bottom safe-area inset. */
-      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-    </style>
-    <style>
-      :root {
-        --night: #070b1f;
-        --night-2: #0d1430;
-        --ink: #f6f1e3;
-        --muted: #b9bede;
-        --gold: #ffd166;
-        --gold-deep: #f4a93c;
-        --coral: #ff5d8f;
-        --teal: #2ee6a8;
-        --violet: #9b7bff;
-        --card: rgba(255, 255, 255, 0.055);
-        --card-line: rgba(255, 209, 102, 0.28);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladrino's Rarefied</title>
+<meta name="claude:search" content="A timed trivia party game. Players get a series of Name a ___ prompts with 25 seconds each and type one answer; rarer answers score more points and lift a hot-air balloon higher through a dusk sky to the stars. Ends with a score, a copyable result and the full list of accepted answers. A rarity quiz, similar in genre to obscure-answer trivia games.">
+<style>
+:root{--ink:#1d1730;--paper:#fff8ee;--muted:#6b6480;--accent:#e4572e;--line:#e6dccb}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:#05040f}
+#sky{position:fixed;left:0;top:0;width:100%;height:800vh;z-index:-3;
+  background:linear-gradient(to top,#f7b267 0,#f4845f 5%,#c06c84 12%,#6c5b7b 24%,#355c7d 40%,#1b2a4e 60%,#0a0820 82%,#05040f 100%);
+  transform:translateY(-700vh);transition:transform 2.6s cubic-bezier(.3,.7,.2,1)}
+#hills{position:absolute;left:0;bottom:0;width:100%;height:22vh;background:#2b1d3a;
+  clip-path:polygon(0 60%,12% 35%,25% 55%,40% 20%,55% 50%,70% 30%,85% 55%,100% 25%,100% 100%,0 100%)}
+#stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 2.6s;
+  background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);
+  background-size:90px 90px,140px 140px;background-position:10px 20px,60px 90px}
+#balloon{position:fixed;right:6vw;top:34vh;width:70px;z-index:-1;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(2deg)}}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:16px 20px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#hud[hidden]{display:none}
+#hud small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+#hud b{font-size:24px;font-variant-numeric:tabular-nums}
+#dots{display:flex;gap:6px}
+#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+#dots i.done{background:#fff}
+#dots i.now{background:var(--accent)}
+main{max-width:560px;margin:0 auto;padding:4vh 20px 60px}
+.card{background:var(--paper);border-radius:18px;padding:26px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+h1{font-size:clamp(44px,12vw,72px);margin:0;font-style:italic;letter-spacing:-.02em}
+h2{font-size:clamp(26px,7vw,36px);margin:6px 0 10px;line-height:1.1}
+.label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
+p{line-height:1.5;margin:10px 0}
+.muted{color:var(--muted)}
+button,.btn{font:inherit;font-size:19px;padding:13px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;min-height:48px}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:16px}
+input[type=text]{flex:1;min-width:0;font:inherit;font-size:21px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+#bar{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+#bar.low i{background:var(--accent)}
+#msg{min-height:1.5em;margin:12px 0 0;color:var(--accent);font-family:system-ui,sans-serif;font-size:15px}
+.tier{font-size:clamp(30px,9vw,46px);font-style:italic;margin:4px 0}
+.pop{animation:pop .5s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.big{font-size:64px;font-variant-numeric:tabular-nums;line-height:1}
+.emoji{font-size:26px;letter-spacing:4px;margin:14px 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span:first-child{flex:1}
+.answers{max-height:220px;overflow:auto;margin:10px 0 0;padding:0;list-style:none;font-family:system-ui,sans-serif;font-size:15px}
+.answers li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px}
+.answers li.you{background:#ffe3d6;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.file{font-family:system-ui,sans-serif;font-size:14px;margin-top:22px}
+@media (prefers-reduced-motion:reduce){#sky,#stars{transition:none}#balloon,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="sky"><div id="hills"></div></div>
+<div id="stars"></div>
+<svg id="balloon" viewBox="0 0 70 110" aria-hidden="true">
+  <ellipse cx="35" cy="36" rx="30" ry="34" fill="#e4572e"/>
+  <path d="M35 2c-12 10-12 58 0 68M35 2c12 10 12 58 0 68" fill="none" stroke="#fff8ee" stroke-width="3"/>
+  <path d="M18 64l10 26M52 64L42 90" stroke="#fff8ee" stroke-width="2"/>
+  <rect x="26" y="90" width="18" height="14" rx="3" fill="#7a4a2b"/>
+</svg>
+<div id="hud" hidden>
+  <div><small>Altitude</small><b id="alt">0 m</b></div>
+  <div id="dots"></div>
+  <div style="text-align:right"><small>Score</small><b id="score">0</b></div>
+</div>
+<main id="app"></main>
+
+<script>
+const GAME_NAME = "Ladrino's Rarefied";
+const M_PER_POINT = 1000;
+const TIERS = {
+  1:{name:'Common Ground',pts:1, color:'#9c7b54',emoji:'🟫',line:'The first thing most people would say.'},
+  2:{name:'False Summit', pts:2.5, color:'#d9822b',emoji:'🟧',line:'It felt clever. Everyone else thought so too.'},
+  3:{name:'Treetops',     pts:4, color:'#4f9d69',emoji:'🟩',line:'A solid answer, with plenty of company.'},
+  4:{name:'Cloud Line',   pts:6, color:'#8aa6c1',emoji:'⬜',line:'Above the crowd. Not many came up with that.'},
+  5:{name:'Thin Air',     pts:8, color:'#3d6fb6',emoji:'🟦',line:'Very few people get up here.'},
+  6:{name:'Starlight',    pts:10,color:'#d9a400',emoji:'⭐',line:'About as high as this prompt goes.'}
+};
+const MISS = {name:'Grounded',pts:0,color:'#555',emoji:'⬛',line:'The clock ran out before anything took off.'};
+const STORE = 'rarefied.questions';
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+
+let data = null, run = null, raf = 0, shownAlt = 0;
+
+/* ---------- questions file ---------- */
+function validate(d) {
+  if (!d || !Array.isArray(d.prompts) || !d.prompts.length) throw new Error('The file needs a "prompts" list with at least one prompt.');
+  d.prompts.forEach((p, i) => {
+    if (!p.text || !Array.isArray(p.answers) || !p.answers.length) throw new Error(`Prompt ${i + 1} needs "text" and a non-empty "answers" list.`);
+    p.answers.forEach(a => {
+      if (!a.name || !TIERS[a.tier]) throw new Error(`Prompt ${i + 1} ("${p.text}"): every answer needs a "name" and a "tier" from 1 to 6.`);
+    });
+  });
+  return d;
+}
+async function init() {
+  try {
+    const r = await fetch('questions.json', {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    data = validate(await r.json());
+  } catch (e) {
+    try { data = validate(JSON.parse(localStorage.getItem(STORE))); } catch (_) { data = null; }
+    if (e instanceof Error && e.message && !(e instanceof TypeError) && !(e instanceof SyntaxError)) return home(e.message);
+    if (e instanceof SyntaxError) return home('questions.json is not valid JSON: ' + e.message);
+  }
+  home();
+}
+function pickFile(file) {
+  file.text().then(t => {
+    data = validate(JSON.parse(t));
+    localStorage.setItem(STORE, t);
+    home();
+  }).catch(e => home('Could not use that file: ' + e.message));
+}
+
+/* ---------- scene ---------- */
+function setScene(frac) {
+  frac = Math.max(0, Math.min(1, frac));
+  $('#sky').style.transform = `translateY(${-700 * (1 - frac)}vh)`;
+  $('#stars').style.opacity = Math.max(0, (frac - .35) / .65);
+}
+function countAlt(to) {
+  const from = shownAlt, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 2400;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    shownAlt = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    $('#alt').textContent = fmt(shownAlt) + ' m';
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function hud() {
+  $('#hud').hidden = !run;
+  if (!run) return;
+  $('#score').textContent = run.score;
+  $('#dots').innerHTML = run.prompts.map((_, i) =>
+    `<i class="${i < run.results.length ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('');
+}
+
+/* ---------- screens ---------- */
+function home(error) {
+  cancelAnimationFrame(raf); run = null; shownAlt = 0; hud(); setScene(0);
+  const n = data ? Math.min(data.promptsPerRun || 7, data.prompts.length) : 0;
+  app.innerHTML = `<div class="card">
+    <h1>${esc(GAME_NAME)}</h1>
+    <p class="label">Rarer answers rise higher</p>
+    ${data ? `<p>${n} prompt${n === 1 ? '' : 's'}, ${data.secondsPerPrompt || 25} seconds each, one answer per prompt.
+      The obvious answer barely leaves the ground. The one almost nobody thinks of takes you to the stars.</p>
+      <div class="row"><button id="go">Lift off</button></div>`
+    : `<p>No questions loaded yet. Choose your <b>questions.json</b> file to start.</p>`}
+    ${error ? `<p id="msg" role="alert">${esc(error)}</p>` : ''}
+    ${data ? '' : `<p class="file muted"><label>Questions file:
+      <input type="file" id="file" accept=".json,application/json"></label></p>`}
+  </div>`;
+  if (!data) $('#file').onchange = e => e.target.files[0] && pickFile(e.target.files[0]);
+  if (data) { $('#go').onclick = start; $('#go').focus(); }
+}
+
+function start() {
+  const pool = data.prompts.slice();
+  if (data.shuffle) for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const prompts = pool.slice(0, Math.min(data.promptsPerRun || 7, pool.length));
+  run = {prompts, i: 0, score: 0, results: [], max: prompts.length * 10, secs: data.secondsPerPrompt || 25};
+  ask();
+}
+
+function ask() {
+  const p = run.prompts[run.i];
+  let pending = null;
+  hud();
+  app.innerHTML = `<div class="card pop">
+    <div class="label">Prompt ${run.i + 1} of ${run.prompts.length}</div>
+    <h2>${esc(p.text)}</h2>
+    <form class="row" id="f" autocomplete="off">
+      <input type="text" id="in" aria-label="Your answer" placeholder="Type one answer" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button id="sub" disabled>Rise</button>
+    </form>
+    <div id="bar"><i></i></div>
+    <p class="muted" style="margin:8px 0 0;font-family:system-ui,sans-serif;font-size:14px"><span id="secs">${run.secs}</span> seconds left</p>
+    <p id="msg" aria-live="polite"></p>
+  </div>`;
+  const input = $('#in'), msg = $('#msg');
+  input.focus();
+  input.oninput = () => { $('#sub').disabled = !input.value.trim(); };
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const raw = input.value.trim();
+    if (!raw) return;
+    if (pending && norm(raw) === norm(pending.name)) return land(pending, raw);
+    const m = match(p, raw);
+    if (!m) { pending = null; msg.textContent = `No match for “${raw}”. Keep trying, the clock is still running.`; return; }
+    if (m.exact) return land(m.answer, raw);
+    pending = m.answer; input.value = m.answer.name;
+    msg.textContent = `Did you mean “${m.answer.name}”? Press Enter again to confirm, or edit it.`;
+  };
+  const t0 = Date.now(), total = run.secs * 1000;
+  const tick = () => {
+    const left = total - (Date.now() - t0);
+    if (left <= 0) return land(null, input.value.trim());
+    $('#bar i').style.transform = `scaleX(${left / total})`;
+    $('#bar').classList.toggle('low', left < 5000);
+    $('#secs').textContent = Math.ceil(left / 1000);
+    raf = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(raf); tick();
+}
+
+function land(answer, typed) {
+  cancelAnimationFrame(raf);
+  const p = run.prompts[run.i], t = answer ? TIERS[answer.tier] : MISS;
+  run.score += t.pts;
+  run.results.push({prompt: p, answer, typed});
+  run.i++;
+  hud(); setScene(run.score / run.max); countAlt(run.score * M_PER_POINT);
+  const last = run.i >= run.prompts.length;
+  app.innerHTML = `<div class="card pop" aria-live="polite">
+    <div class="label">${answer ? 'You reached' : 'Out of time'}</div>
+    <div class="tier" style="color:${t.color}">${t.name}</div>
+    <p style="font-size:22px;margin:4px 0">${answer ? '“' + esc(answer.name) + '”' : '—'}</p>
+    <p><b>+${t.pts} point${t.pts === 1 ? '' : 's'}</b>${answer ? ` · up ${fmt(t.pts * M_PER_POINT)} m` : ''}</p>
+    <p class="muted">${esc(answer && answer.fact ? answer.fact : t.line)}</p>
+    <div class="row"><button id="next">${last ? 'See results' : 'Next prompt'}</button></div>
+  </div>`;
+  $('#next').onclick = last ? finish : ask;
+  $('#next').focus();
+}
+
+function finish() {
+  const r = run, emojis = r.results.map(x => (x.answer ? TIERS[x.answer.tier] : MISS).emoji).join('');
+  const share = `${GAME_NAME}\n${r.score}/${r.max} · ${fmt(r.score * M_PER_POINT)} m\n\n${emojis}`;
+  hud();
+  app.innerHTML = `<div class="card pop">
+    <div class="label">Flight complete</div>
+    <div class="big">${r.score}<span style="font-size:24px" class="muted"> / ${r.max}</span></div>
+    <p>Peak altitude <b>${fmt(r.score * M_PER_POINT)} m</b></p>
+    <div class="emoji" aria-hidden="true">${emojis}</div>
+    <div class="row"><button id="copy">Copy result</button><button class="ghost" id="again">Play again</button></div>
+    <p class="label" style="margin-top:28px">Your answers · tap a row to see every accepted answer</p>
+    ${r.results.map((x, i) => {
+      const t = x.answer ? TIERS[x.answer.tier] : MISS;
+      const list = x.prompt.answers.slice().sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
+      return `<details><summary>
+          <span><span class="muted">${i + 1}. ${esc(x.prompt.text)}</span><br><b>${x.answer ? esc(x.answer.name) : 'No answer'}</b></span>
+          <b style="color:${t.color}">+${t.pts}</b></summary>
+        <ul class="answers">${list.map(a => `<li class="${a === x.answer ? 'you' : ''}">
+          <span><span class="dot" style="background:${TIERS[a.tier].color}"></span>${esc(a.name)}${a === x.answer ? ' (you)' : ''}</span>
+          <span>${TIERS[a.tier].pts}</span></li>`).join('')}</ul></details>`;
+    }).join('')}
+  </div>`;
+  $('#again').onclick = () => home();
+  $('#copy').onclick = async e => {
+    try { await navigator.clipboard.writeText(share); e.target.textContent = 'Copied'; }
+    catch (_) { e.target.textContent = 'Copy failed'; }
+  };
+}
+
+/* ---------- answer matching ---------- */
+function norm(s) {
+  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^\s*(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+}
+function dist(a, b) {
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function match(p, raw) {
+  const n = norm(raw);
+  if (!n) return null;
+  for (const a of p.answers)
+    if ([a.name, ...(a.aliases || [])].some(x => norm(x) === n)) return {answer: a, exact: true};
+  if (p.lenient) return lenientMatch(p, raw);
+  if (n.length < 4) return null;
+  const limit = n.length >= 8 ? 2 : 1;
+  let best = null, bestD = limit + 1, tie = false;
+  for (const a of p.answers) {
+    const d = Math.min(...[a.name, ...(a.aliases || [])].map(x => dist(n, norm(x))));
+    if (d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && d <= limit) tie = true;
+  }
+  return best && !tie ? {answer: best, exact: false} : null;
+}
+
+/* Forgiving matching for prompts marked "lenient": true. Ignores filler words, accepts a
+   distinctive word or the start of a name, and allows more typos. Anything that is not an
+   exact hit still goes through the "did you mean" confirm step; ambiguous input is rejected. */
+function words(s) {
+  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’]/g, '').replace(/\bsaint\b/g, 'st').replace(/\brd\b/g, 'road').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(the|of|school|college|sixth form|xi|team)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+function lenientMatch(p, raw) {
+  const w = words(raw), n = w.join('');
+  if (n.length < 3) return null;
+  const lim = Math.max(1, Math.floor(n.length / 4));
+  let best = null, bestD = Infinity, tie = false;
+  for (const a of p.answers) {
+    let d = Infinity;
+    for (const v of [a.name, ...(a.aliases || [])]) {
+      const vw = words(v), vn = vw.join('');
+      if (!vn) continue;
+      const fd = dist(n, vn);
+      if (fd <= lim) d = Math.min(d, fd);
+      if (n.length >= 4 && vn.startsWith(n)) d = Math.min(d, 0.75);
+      if (w.length === 1) for (const t of vw) {
+        if (t.length < 4) continue;
+        if (t === n) d = Math.min(d, 0.5);
+        else if (n.length >= 4 && t.startsWith(n)) d = Math.min(d, 0.75);
+        else if (n.length >= 5 && dist(n, t) <= lim) d = Math.min(d, dist(n, t) + 0.5);
       }
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      body {
-        margin: 0;
-        background:
-          radial-gradient(120% 70% at 50% -10%, #1c2560 0%, rgba(28, 37, 96, 0) 55%),
-          radial-gradient(90% 55% at 85% 30%, rgba(155, 123, 255, 0.16) 0%, rgba(155, 123, 255, 0) 60%),
-          linear-gradient(180deg, #0a1030 0%, var(--night) 46%, #05081a 100%);
-        background-color: var(--night);
-        color: var(--ink);
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
-      }
+    }
+    if (d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && d < Infinity) tie = true;
+  }
+  return best && !tie ? {answer: best, exact: bestD === 0} : null;
+}
 
-      /* Starfield: layered dot tiles, gently twinkling */
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        background-image:
-          radial-gradient(1.5px 1.5px at 22px 34px, rgba(255,255,255,.95), rgba(255,255,255,0) 100%),
-          radial-gradient(1px 1px at 130px 90px, rgba(255,255,255,.7), rgba(255,255,255,0) 100%),
-          radial-gradient(2px 2px at 210px 160px, rgba(255,240,200,.9), rgba(255,240,200,0) 100%),
-          radial-gradient(1px 1px at 70px 200px, rgba(255,255,255,.55), rgba(255,255,255,0) 100%),
-          radial-gradient(1.5px 1.5px at 300px 60px, rgba(255,255,255,.8), rgba(255,255,255,0) 100%);
-        background-size: 340px 260px;
-        animation: twinkle 4.5s ease-in-out infinite alternate;
-      }
-      @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
-
-      /* Fireworks sit behind the words but in front of the stars, so rockets
-         rise from behind the skyline and text always stays readable. */
-      #sky {
-        position: fixed;
-        inset: 0;
-        z-index: 1;
-        pointer-events: none;
-      }
-
-      .moon {
-        position: absolute;
-        top: clamp(1rem, 5vh, 3rem);
-        right: clamp(1rem, 6vw, 5rem);
-        width: clamp(44px, 9vw, 76px);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: radial-gradient(circle at 36% 34%, #fffbe9 0%, #f7e7b8 55%, #e8cf8f 100%);
-        box-shadow: 0 0 42px 10px rgba(255, 224, 150, 0.28), 0 0 110px 34px rgba(255, 224, 150, 0.12);
-        z-index: 0;
-      }
-      @media (max-width: 560px) {
-        .moon { width: 38px; top: .7rem; right: .8rem; }
-        .eyebrow { font-size: .7rem; letter-spacing: .15em; padding-inline: 2.6rem; }
-      }
-      .moon::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        background:
-          radial-gradient(9% 9% at 62% 58%, rgba(190, 160, 90, .35), rgba(190,160,90,0) 100%),
-          radial-gradient(6% 6% at 44% 72%, rgba(190, 160, 90, .3), rgba(190,160,90,0) 100%),
-          radial-gradient(5% 5% at 72% 34%, rgba(190, 160, 90, .28), rgba(190,160,90,0) 100%);
-      }
-
-      main { position: relative; z-index: 2; }
-
-      /* ---------- Hero ---------- */
-      .hero {
-        position: relative;
-        min-height: 100svh;
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: clamp(1.6rem, 5vh, 3.2rem) 1.25rem 7.25rem;
-      }
-      /* Words and controls sit above the skyline silhouette */
-      .hero > *:not(.skyline):not(.moon) { position: relative; z-index: 2; }
-      .tap-hint { text-shadow: 0 1px 8px rgba(5, 8, 26, .9); }
-      .eyebrow {
-        margin: 0 0 1rem;
-        font-size: .8rem;
-        font-weight: 700;
-        letter-spacing: .22em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-      h1 {
-        margin: 0;
-        font-size: clamp(2.75rem, 12.5vw, 6.4rem);
-        line-height: .94;
-        font-weight: 900;
-        letter-spacing: -.015em;
-        text-transform: uppercase;
-        text-wrap: balance;
-      }
-      h1 .line { display: block; }
-      h1 .gold {
-        background: linear-gradient(92deg, #ffe9a8 0%, var(--gold) 38%, var(--gold-deep) 72%, #ffe9a8 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      h1 .lads { color: var(--ink); }
-      h1 .lads::after { content: "."; color: var(--coral); }
-
-      .sub {
-        margin: 1.1rem auto 0;
-        max-width: 35rem;
-        font-size: clamp(1rem, 2.6vw, 1.2rem);
-        line-height: 1.55;
-        color: var(--muted);
-      }
-      .hype {
-        margin: 1rem 0 0;
-        min-height: 1.5em;
-        font-size: clamp(1rem, 2.8vw, 1.25rem);
-        font-weight: 700;
-        color: var(--teal);
-      }
-
-      .banner {
-        display: none;
-        margin: 1.4rem 0 0;
-        padding: .8rem 1.4rem;
-        border: 2px solid var(--gold);
-        border-radius: 999px;
-        background: rgba(255, 209, 102, .12);
-        font-size: clamp(1.15rem, 4.5vw, 1.8rem);
-        font-weight: 900;
-        letter-spacing: .04em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-      body.celebrating .banner { display: block; animation: banner-pop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
-      @keyframes banner-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-      /* ---------- Countdown ---------- */
-      .countdown {
-        margin-top: clamp(1.25rem, 3.5vh, 2.1rem);
-        width: min(100%, 46rem);
-      }
-      .count-label {
-        margin: 0 0 .7rem;
-        font-size: .82rem;
-        font-weight: 700;
-        letter-spacing: .18em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .units {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: clamp(.45rem, 2vw, .9rem);
-      }
-      .unit {
-        padding: clamp(.7rem, 2.5vw, 1.15rem) .25rem clamp(.55rem, 2vw, .9rem);
-        background: var(--card);
-        border: 1px solid var(--card-line);
-        border-radius: 1rem;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-      }
-      .unit .num {
-        display: block;
-        font-size: clamp(1.95rem, 9vw, 4.1rem);
-        font-weight: 900;
-        line-height: 1;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -.01em;
-      }
-      .unit .name {
-        display: block;
-        margin-top: .45rem;
-        font-size: .68rem;
-        font-weight: 700;
-        letter-spacing: .2em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-      .unit.seconds .num { color: var(--gold); }
-      body.final-minute .unit.seconds { border-color: var(--gold); animation: pulse 1s ease-in-out infinite; }
-      @keyframes pulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
-        50% { box-shadow: 0 0 26px 2px rgba(255, 209, 102, .45); }
-      }
-      .london-now {
-        margin: .85rem 0 0;
-        font-size: .9rem;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-      }
-      .london-now strong { color: var(--ink); font-weight: 700; }
-
-      /* ---------- Actions ---------- */
-      .actions {
-        margin-top: clamp(1.2rem, 3.2vh, 1.9rem);
-        display: flex;
-        flex-wrap: wrap;
-        gap: .65rem;
-        justify-content: center;
-      }
-      .btn {
-        appearance: none;
-        border: 0;
-        cursor: pointer;
-        padding: .9rem 1.35rem;
-        border-radius: 999px;
-        font: inherit;
-        font-size: 1.02rem;
-        font-weight: 800;
-        letter-spacing: .01em;
-        transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
-      }
-      .btn:active { transform: scale(.96); }
-      .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-      .btn-gold {
-        background: linear-gradient(180deg, #ffe1a1, var(--gold) 55%, var(--gold-deep));
-        color: #3a2403;
-        box-shadow: 0 10px 30px rgba(244, 169, 60, .35);
-      }
-      .btn-gold:hover { box-shadow: 0 12px 36px rgba(244, 169, 60, .5); }
-      .btn-ghost {
-        background: rgba(255, 255, 255, .07);
-        color: var(--ink);
-        border: 1px solid rgba(255, 255, 255, .35);
-      }
-      .btn-ghost:hover { background: rgba(255, 255, 255, .13); }
-
-      .tap-hint {
-        margin: 1.15rem 0 0;
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        font-size: .92rem;
-        font-weight: 600;
-        color: var(--muted);
-      }
-      .tap-hint svg { flex: none; animation: sparkle-spin 5s linear infinite; }
-      @keyframes sparkle-spin { to { transform: rotate(360deg); } }
-
-      /* Skyline silhouette pinned to the hero's base */
-      .skyline {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        height: clamp(88px, 16vh, 170px);
-        z-index: 1;
-        pointer-events: none;
-      }
-
-      /* Final-ten count-in overlay */
-      #countin {
-        position: fixed;
-        inset: 0;
-        z-index: 5;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-        font-size: clamp(9rem, 46vw, 22rem);
-        font-weight: 900;
-        line-height: 1;
-        color: var(--gold);
-        text-shadow: 0 0 60px rgba(255, 209, 102, .65), 0 6px 0 rgba(0,0,0,.25);
-        font-variant-numeric: tabular-nums;
-      }
-      #countin.show { display: flex; }
-      #countin.pop { animation: count-pop .92s cubic-bezier(.16, 1.4, .3, 1) both; }
-      @keyframes count-pop {
-        0% { transform: scale(1.55); opacity: 0; }
-        22% { transform: scale(1); opacity: 1; }
-        82% { transform: scale(.96); opacity: 1; }
-        100% { transform: scale(.92); opacity: .25; }
-      }
-
-      /* ---------- Below the fold ---------- */
-      .wrap {
-        max-width: 64rem;
-        margin: 0 auto;
-        padding: clamp(2.5rem, 7vh, 4.5rem) 1.25rem;
-      }
-      .wrap h2 {
-        margin: 0 0 .6rem;
-        font-size: clamp(1.7rem, 5.5vw, 2.6rem);
-        font-weight: 900;
-        letter-spacing: -.01em;
-        text-transform: uppercase;
-      }
-      .wrap h2 .accent { color: var(--gold); }
-      .lede { margin: 0 0 1.8rem; max-width: 38rem; line-height: 1.6; color: var(--muted); font-size: 1.05rem; }
-
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-        gap: 1rem;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid rgba(255, 255, 255, .1);
-        border-radius: 1.1rem;
-        padding: 1.4rem 1.35rem;
-      }
-      .card .when {
-        margin: 0 0 .5rem;
-        font-size: .72rem;
-        font-weight: 800;
-        letter-spacing: .2em;
-        text-transform: uppercase;
-      }
-      .card:nth-child(1) .when { color: var(--teal); }
-      .card:nth-child(2) .when { color: var(--gold); }
-      .card:nth-child(3) .when { color: var(--coral); }
-      .card h3 { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 800; }
-      .card p { margin: 0; line-height: 1.6; color: var(--muted); }
-
-      .resolution {
-        text-align: center;
-        background: linear-gradient(160deg, rgba(255, 209, 102, .13), rgba(255, 93, 143, .08) 60%, rgba(155, 123, 255, .1));
-        border: 1px solid var(--card-line);
-        border-radius: 1.4rem;
-        padding: clamp(1.8rem, 6vw, 3rem) clamp(1.25rem, 5vw, 3rem);
-      }
-      .resolution .when {
-        margin: 0 0 .8rem;
-        font-size: .75rem;
-        font-weight: 800;
-        letter-spacing: .22em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-      #resolution-text {
-        margin: 0 auto 1.6rem;
-        max-width: 32rem;
-        min-height: 3.4em;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(1.35rem, 4.6vw, 1.9rem);
-        font-weight: 800;
-        line-height: 1.3;
-        text-wrap: balance;
-      }
-      #resolution-text.flip { animation: flip-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
-      @keyframes flip-in {
-        from { transform: translateY(14px) scale(.97); opacity: 0; }
-        to { transform: translateY(0) scale(1); opacity: 1; }
-      }
-
-      .toasts { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
-      .toasts li {
-        display: flex;
-        gap: 1rem;
-        align-items: baseline;
-        background: var(--card);
-        border: 1px solid rgba(255, 255, 255, .1);
-        border-radius: 1rem;
-        padding: 1.05rem 1.25rem;
-        font-size: 1.08rem;
-        line-height: 1.5;
-      }
-      .toasts .n {
-        flex: none;
-        font-weight: 900;
-        font-size: 1.3rem;
-        color: var(--gold);
-        font-variant-numeric: tabular-nums;
-      }
-
-      footer {
-        position: relative;
-        z-index: 2;
-        text-align: center;
-        padding: 2.2rem 1.25rem 2.6rem;
-        color: var(--muted);
-        font-size: .9rem;
-        line-height: 1.7;
-      }
-      footer .domain { color: var(--ink); font-weight: 700; }
-
-      @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
-        body::before, .tap-hint svg, body.final-minute .unit.seconds { animation: none; }
-        #countin.pop, #resolution-text.flip, body.celebrating .banner { animation: none; }
-        .btn { transition: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <canvas id="sky" aria-hidden="true"></canvas>
-    <div id="countin" aria-hidden="true"></div>
-
-    <main>
-      <section class="hero" aria-label="New Year's Eve countdown">
-        <div class="moon" aria-hidden="true"></div>
-
-        <p class="eyebrow" id="eyebrow">Thursday 31 Dec 2026 · London</p>
-        <h1>
-          <span class="line">Happy</span>
-          <span class="line gold">New Year</span>
-          <span class="line lads">Lads</span>
-        </h1>
-        <p class="sub">The countdown is on. Keep your mates close, your glass topped up, and your thumb ready — the sky over this page does the rest.</p>
-        <p class="hype" id="hype">Warming up the fireworks…</p>
-        <p class="banner" id="banner">2027 is here, lads!</p>
-
-        <div class="countdown">
-          <p class="count-label" id="count-label">Until midnight · Fri 1 Jan 2027</p>
-          <div class="units" role="timer" id="timer" aria-label="Countdown to midnight, London time">
-            <div class="unit"><span class="num" id="u-days">–</span><span class="name">Days</span></div>
-            <div class="unit"><span class="num" id="u-hours">–</span><span class="name">Hours</span></div>
-            <div class="unit"><span class="num" id="u-mins">–</span><span class="name">Minutes</span></div>
-            <div class="unit seconds"><span class="num" id="u-secs">–</span><span class="name">Seconds</span></div>
-          </div>
-          <p class="london-now">London right now: <strong id="london-clock">--:--:--</strong></p>
-        </div>
-
-        <div class="actions">
-          <button type="button" class="btn btn-gold" id="fire-btn">Launch fireworks</button>
-          <button type="button" class="btn btn-ghost" id="confetti-btn">Confetti cannon</button>
-        </div>
-        <p class="tap-hint">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8" stroke="#ffd166" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          Tap anywhere on the page for fireworks
-        </p>
-
-        <svg class="skyline" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <g fill="#0a0f2a">
-            <rect class="bldg" x="-20" y="120" width="120" height="100"/>
-            <rect class="bldg" x="95" y="80" width="80" height="140"/>
-            <rect class="bldg" x="170" y="140" width="110" height="80"/>
-            <rect class="bldg" x="275" y="60" width="64" height="160"/>
-            <rect class="bldg" x="335" y="110" width="95" height="110"/>
-            <rect class="bldg" x="425" y="150" width="130" height="70"/>
-            <rect class="bldg" x="550" y="90" width="72" height="130"/>
-            <rect class="bldg" x="618" y="130" width="105" height="90"/>
-            <rect class="bldg" x="718" y="70" width="58" height="150"/>
-            <rect class="bldg" x="772" y="145" width="120" height="75"/>
-            <rect class="bldg" x="888" y="100" width="84" height="120"/>
-            <rect class="bldg" x="968" y="155" width="110" height="65"/>
-          </g>
-          <!-- Clock tower: hands show the real London time.
-               Shifted left so it stays in frame when the skyline is
-               centre-cropped on narrow phones. -->
-          <g transform="translate(-200 0)">
-            <rect x="1072" y="52" width="66" height="168" fill="#0a0f2a"/>
-            <polygon points="1064,54 1146,54 1105,6" fill="#0a0f2a"/>
-            <rect x="1101" y="0" width="8" height="14" fill="#0a0f2a"/>
-            <circle cx="1105" cy="92" r="24" fill="#f6f1e3"/>
-            <circle cx="1105" cy="92" r="24" fill="none" stroke="#ffd166" stroke-width="3"/>
-            <line id="hand-hour" x1="1105" y1="92" x2="1105" y2="79" stroke="#0a0f2a" stroke-width="4.5" stroke-linecap="round"/>
-            <line id="hand-min" x1="1105" y1="92" x2="1105" y2="72" stroke="#0a0f2a" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="1105" cy="92" r="3.2" fill="#0a0f2a"/>
-          </g>
-          <g fill="#070c22">
-            <rect class="bldg" x="1140" y="125" width="100" height="95"/>
-            <rect class="bldg" x="1235" y="85" width="70" height="135"/>
-            <rect class="bldg" x="1300" y="140" width="160" height="80"/>
-          </g>
-          <g id="windows" fill="#ffd166"></g>
-        </svg>
-      </section>
-
-      <section class="wrap" aria-labelledby="how-heading">
-        <h2 id="how-heading">How the night <span class="accent">goes off</span></h2>
-        <p class="lede">No sign-ups, no fuss — just you, the lads, and a countdown that knows exactly when midnight lands in London.</p>
-        <div class="cards">
-          <article class="card">
-            <p class="when">All evening</p>
-            <h3>Tap for fireworks</h3>
-            <p>Every tap or click anywhere on this page sends one up. Pass the phone round and let everyone have a go.</p>
-          </article>
-          <article class="card">
-            <p class="when">Final ten seconds</p>
-            <h3>Eyes up, count loud</h3>
-            <p>When the last ten seconds hit, the numbers take over the screen. That's your cue to count it in together, properly loud.</p>
-          </article>
-          <article class="card">
-            <p class="when">At midnight</p>
-            <h3>The sky goes off</h3>
-            <p>The moment 2027 arrives, the fireworks and confetti launch themselves. Your only job is the hugs and the toast.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="wrap" aria-labelledby="resolution-heading">
-        <div class="resolution">
-          <p class="when" id="resolution-heading">2027 resolution lucky dip</p>
-          <p id="resolution-text">One tap, one resolution. Whatever comes up, that's the one you're telling the lads about.</p>
-          <button type="button" class="btn btn-gold" id="resolution-btn">Pick my resolution</button>
-        </div>
-      </section>
-
-      <section class="wrap" aria-labelledby="toast-heading">
-        <h2 id="toast-heading">Toasts worth <span class="accent">stealing</span></h2>
-        <p class="lede">For when the clock strikes twelve and somebody has to say something. Pick one, raise a glass, mean it.</p>
-        <ol class="toasts">
-          <li><span class="n">1</span><span>“To the lads — same time next year, even better stories.”</span></li>
-          <li><span class="n">2</span><span>“May 2027 bring us health, luck, and at least one legendary night a month.”</span></li>
-          <li><span class="n">3</span><span>“Out with the old year, in with whatever we make of the new one. Cheers.”</span></li>
-        </ol>
-      </section>
-    </main>
-
-    <footer>
-      <p>Made for <span class="domain">happy-new-year-lads.co.uk</span><br />
-      Countdown to midnight at the start of 1 January 2027, London time.</p>
-    </footer>
-
-    <script>
-      (function () {
-        "use strict";
-
-        /* Midnight at the start of 1 Jan 2027 in Europe/London.
-           London is on GMT in winter, so this is exactly 00:00 UTC. */
-        var TARGET = Date.UTC(2027, 0, 1, 0, 0, 0);
-        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        var els = {
-          days: document.getElementById("u-days"),
-          hours: document.getElementById("u-hours"),
-          mins: document.getElementById("u-mins"),
-          secs: document.getElementById("u-secs"),
-          hype: document.getElementById("hype"),
-          eyebrow: document.getElementById("eyebrow"),
-          countLabel: document.getElementById("count-label"),
-          londonClock: document.getElementById("london-clock"),
-          timer: document.getElementById("timer"),
-          countin: document.getElementById("countin"),
-          handHour: document.getElementById("hand-hour"),
-          handMin: document.getElementById("hand-min")
-        };
-
-        function pad(n) { return (n < 10 ? "0" : "") + n; }
-
-        /* ---------- Fireworks & confetti engine ---------- */
-        var canvas = document.getElementById("sky");
-        var ctx = canvas.getContext("2d");
-        var W = 0, H = 0, DPR = 1;
-        var rockets = [], sparks = [], confetti = [];
-        var PALETTE = ["#ffd166", "#ff5d8f", "#2ee6a8", "#9b7bff", "#4cc9f0", "#ff8c42", "#f6f1e3"];
-
-        function resize() {
-          DPR = Math.min(window.devicePixelRatio || 1, 2);
-          W = window.innerWidth;
-          H = window.innerHeight;
-          canvas.width = Math.round(W * DPR);
-          canvas.height = Math.round(H * DPR);
-          canvas.style.width = W + "px";
-          canvas.style.height = H + "px";
-          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-        }
-        window.addEventListener("resize", resize);
-        resize();
-
-        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-        function explode(x, y, color) {
-          var style = Math.random();
-          var count = reduced ? 46 : 90;
-          var i, angle, speed;
-          if (sparks.length > 1100) count = Math.floor(count / 2);
-          for (i = 0; i < count; i++) {
-            if (style < 0.22) {
-              /* Ring burst */
-              angle = (i / count) * Math.PI * 2;
-              speed = 3.4 + Math.random() * 0.35;
-            } else {
-              angle = Math.random() * Math.PI * 2;
-              speed = Math.pow(Math.random(), 0.55) * 5.2 + 0.4;
-            }
-            sparks.push({
-              x: x, y: y,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              life: 1,
-              decay: 0.008 + Math.random() * 0.012,
-              size: 1.4 + Math.random() * 1.9,
-              color: Math.random() < 0.18 ? "#ffffff" : color,
-              droop: style > 0.78 ? 0.055 : 0.028 /* willow vs standard */
-            });
-          }
-          /* Bright core flash */
-          sparks.push({ x: x, y: y, vx: 0, vy: 0, life: 1, decay: 0.09, size: 26, color: color, droop: 0, flash: true });
-        }
-
-        function launchRocket(tx, ty) {
-          var x = typeof tx === "number" ? tx + (Math.random() * 60 - 30) : W * (0.12 + Math.random() * 0.76);
-          var targetY = typeof ty === "number" ? Math.max(60, ty) : H * (0.14 + Math.random() * 0.34);
-          rockets.push({
-            x: x, y: H + 6,
-            vx: (Math.random() - 0.5) * 1.1,
-            vy: -(10.5 + Math.random() * 3.2),
-            targetY: targetY,
-            color: pick(PALETTE)
-          });
-        }
-
-        function confettiBurst(x, y, n, spread) {
-          var count = reduced ? Math.ceil(n / 2) : n;
-          for (var i = 0; i < count; i++) {
-            var angle = -Math.PI / 2 + (Math.random() - 0.5) * (spread || 1.5);
-            var speed = 6 + Math.random() * 8;
-            confetti.push({
-              x: x, y: y,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              w: 5 + Math.random() * 6,
-              h: 8 + Math.random() * 8,
-              rot: Math.random() * Math.PI * 2,
-              vr: (Math.random() - 0.5) * 0.32,
-              phase: Math.random() * Math.PI * 2,
-              life: 1,
-              decay: 0.0035 + Math.random() * 0.003,
-              color: pick(PALETTE)
-            });
-          }
-        }
-
-        function confettiRain() {
-          for (var i = 0; i < (reduced ? 40 : 90); i++) {
-            confetti.push({
-              x: Math.random() * W, y: -20 - Math.random() * H * 0.35,
-              vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.2,
-              w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
-              rot: Math.random() * Math.PI * 2,
-              vr: (Math.random() - 0.5) * 0.3,
-              phase: Math.random() * Math.PI * 2,
-              life: 1, decay: 0.0016 + Math.random() * 0.0016,
-              color: pick(PALETTE)
-            });
-          }
-        }
-
-        function step() {
-          /* Fade previous frame while keeping the canvas transparent */
-          ctx.globalCompositeOperation = "destination-out";
-          ctx.fillStyle = "rgba(0,0,0,0.17)";
-          ctx.fillRect(0, 0, W, H);
-          ctx.globalCompositeOperation = "lighter";
-
-          var i, r, s, c;
-          for (i = rockets.length - 1; i >= 0; i--) {
-            r = rockets[i];
-            r.x += r.vx;
-            r.y += r.vy;
-            r.vy += 0.14;
-            /* Rocket trail */
-            sparks.push({
-              x: r.x + (Math.random() - 0.5) * 3, y: r.y + 4,
-              vx: (Math.random() - 0.5) * 0.6, vy: 1.4 + Math.random(),
-              life: 0.7, decay: 0.05, size: 1.5, color: "#ffe9a8", droop: 0.01
-            });
-            ctx.beginPath();
-            ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
-            ctx.fillStyle = r.color;
-            ctx.fill();
-            if (r.y <= r.targetY || r.vy >= -1.2) {
-              explode(r.x, r.y, r.color);
-              rockets.splice(i, 1);
-            }
-          }
-
-          for (i = sparks.length - 1; i >= 0; i--) {
-            s = sparks[i];
-            s.x += s.vx;
-            s.y += s.vy;
-            s.vx *= 0.985;
-            s.vy = s.vy * 0.985 + s.droop;
-            s.life -= s.decay;
-            if (s.life <= 0) { sparks.splice(i, 1); continue; }
-            ctx.globalAlpha = Math.max(s.life, 0) * (s.flash ? 0.32 : 1);
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.flash ? s.size * s.life : s.size * Math.min(1, s.life * 1.6), 0, Math.PI * 2);
-            ctx.fillStyle = s.color;
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-
-          ctx.globalCompositeOperation = "source-over";
-          for (i = confetti.length - 1; i >= 0; i--) {
-            c = confetti[i];
-            c.phase += 0.09;
-            c.x += c.vx + Math.sin(c.phase) * 1.1;
-            c.y += c.vy;
-            c.vx *= 0.99;
-            c.vy = Math.min(c.vy + 0.16, 3.4);
-            c.rot += c.vr;
-            c.life -= c.decay;
-            if (c.life <= 0 || c.y > H + 30) { confetti.splice(i, 1); continue; }
-            ctx.save();
-            ctx.translate(c.x, c.y);
-            ctx.rotate(c.rot);
-            ctx.globalAlpha = Math.min(1, c.life * 1.8);
-            ctx.fillStyle = c.color;
-            /* Flutter: squash width as it tumbles */
-            ctx.fillRect(-c.w / 2, -c.h / 2, c.w * Math.abs(Math.sin(c.phase * 1.7)) + 1.5, c.h);
-            ctx.restore();
-          }
-          ctx.globalAlpha = 1;
-
-          requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-
-        function volley(n, gapMs) {
-          for (var i = 0; i < n; i++) {
-            (function (delay) {
-              setTimeout(function () { launchRocket(); }, delay);
-            })(i * (gapMs || 160));
-          }
-        }
-
-        /* Tap / click anywhere (buttons handle themselves) */
-        document.addEventListener("pointerdown", function (e) {
-          if (e.target.closest("button, a")) return;
-          explode(e.clientX, e.clientY, pick(PALETTE));
-          confettiBurst(e.clientX, e.clientY, 16, 2.4);
-          if (Math.random() < 0.45) launchRocket(e.clientX, e.clientY - 40);
-        });
-
-        document.getElementById("fire-btn").addEventListener("click", function () {
-          volley(6, 140);
-        });
-        document.getElementById("confetti-btn").addEventListener("click", function () {
-          confettiBurst(W * 0.06, H * 0.98, 70, 0.9);
-          confettiBurst(W * 0.94, H * 0.98, 70, 0.9);
-          confettiBurst(W * 0.5, H * 0.85, 50, 1.6);
-          volley(3, 220);
-        });
-
-        /* ---------- Skyline windows ---------- */
-        (function lightWindows() {
-          var g = document.getElementById("windows");
-          var ns = "http://www.w3.org/2000/svg";
-          var buildings = document.querySelectorAll(".bldg");
-          var seed = 2027;
-          function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-          buildings.forEach(function (b) {
-            var x = +b.getAttribute("x"), y = +b.getAttribute("y");
-            var w = +b.getAttribute("width"), h = +b.getAttribute("height");
-            for (var wy = y + 14; wy < y + h - 10; wy += 17) {
-              for (var wx = x + 9; wx < x + w - 9; wx += 15) {
-                if (rand() < 0.42) {
-                  var rect = document.createElementNS(ns, "rect");
-                  rect.setAttribute("x", wx);
-                  rect.setAttribute("y", wy);
-                  rect.setAttribute("width", 5);
-                  rect.setAttribute("height", 7);
-                  rect.setAttribute("opacity", (0.35 + rand() * 0.6).toFixed(2));
-                  g.appendChild(rect);
-                }
-              }
-            }
-          });
-        })();
-
-        /* ---------- Countdown ---------- */
-        var londonFmt = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-        });
-        var londonParts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Europe/London", hour: "numeric", minute: "numeric", hour12: false
-        });
-
-        var celebrated = false;
-        var lastCountShown = null;
-        var lastAmbient = 0;
-        var lastAriaMinute = null;
-
-        function hypeFor(msLeft) {
-          var h = msLeft / 3600000;
-          if (h > 36) return "Plenty of time to practise your countdown voice.";
-          if (h > 24) return "One sleep to go, lads.";
-          if (h > 12) return "Today's the day. Charge your phones, pace yourselves.";
-          if (h > 6) return "Warm-up laps, lads — midnight is the main event.";
-          if (h > 3) return "Into the evening now. Keep the crew together.";
-          if (h > 1) return "Final stretch. Find your people before the rush.";
-          if (h > 1 / 6) return "Final hour. Glasses charged, mates located?";
-          if (msLeft > 60000) return "Ten minutes out. This is not a drill.";
-          if (msLeft > 10000) return "One minute. Eyes on the sky, lads.";
-          return "Count it in — loud as you like!";
-        }
-
-        function startCelebration(openedLate) {
-          celebrated = true;
-          document.body.classList.add("celebrating");
-          document.body.classList.remove("final-minute");
-          els.countin.classList.remove("show", "pop");
-          els.eyebrow.textContent = "Friday 1 January 2027 · London";
-          els.countLabel.textContent = "2027 is officially underway";
-          els.hype.textContent = "Happy New Year! Now go and hug your mates.";
-          els.timer.setAttribute("aria-label", "It is 2027. Happy New Year.");
-          if (openedLate) {
-            volley(5, 200);
-            confettiRain();
-          } else {
-            /* The full midnight barrage */
-            confettiRain();
-            var bursts = 0;
-            var barrage = setInterval(function () {
-              launchRocket();
-              if (bursts % 4 === 0) confettiBurst(W * Math.random(), H * 0.9, 34, 1.8);
-              if (bursts % 9 === 0) confettiRain();
-              bursts++;
-              if (bursts > 64) clearInterval(barrage);
-            }, 340);
-          }
-        }
-
-        function tick() {
-          var now = Date.now();
-          var left = TARGET - now;
-
-          els.londonClock.textContent = londonFmt.format(new Date(now));
-
-          /* Clock-tower hands follow London time */
-          var parts = {};
-          londonParts.formatToParts(new Date(now)).forEach(function (p) { parts[p.type] = +p.value; });
-          var hourAngle = ((parts.hour % 12) + parts.minute / 60) * 30;
-          var minAngle = parts.minute * 6;
-          els.handHour.setAttribute("transform", "rotate(" + hourAngle + " 1105 92)");
-          els.handMin.setAttribute("transform", "rotate(" + minAngle + " 1105 92)");
-
-          if (left <= 0) {
-            if (!celebrated) startCelebration(left < -60000);
-            var elapsed = -left;
-            var ed = Math.floor(elapsed / 86400000);
-            var eh = Math.floor(elapsed / 3600000) % 24;
-            var em = Math.floor(elapsed / 60000) % 60;
-            var es = Math.floor(elapsed / 1000) % 60;
-            els.days.textContent = pad(ed);
-            els.hours.textContent = pad(eh);
-            els.mins.textContent = pad(em);
-            els.secs.textContent = pad(es);
-            return;
-          }
-
-          var d = Math.floor(left / 86400000);
-          var h = Math.floor(left / 3600000) % 24;
-          var m = Math.floor(left / 60000) % 60;
-          var s = Math.floor(left / 1000) % 60;
-          els.days.textContent = pad(d);
-          els.hours.textContent = pad(h);
-          els.mins.textContent = pad(m);
-          els.secs.textContent = pad(s);
-          els.hype.textContent = hypeFor(left);
-
-          document.body.classList.toggle("final-minute", left <= 60000);
-
-          /* Screen-reader label, refreshed once a minute */
-          var totalMins = Math.floor(left / 60000);
-          if (totalMins !== lastAriaMinute) {
-            lastAriaMinute = totalMins;
-            els.timer.setAttribute("aria-label",
-              "Countdown to midnight, London time: " + d + " days, " + h + " hours and " + m + " minutes remaining.");
-          }
-
-          /* Final-ten count-in */
-          if (left <= 10000) {
-            var count = Math.ceil(left / 1000);
-            if (count !== lastCountShown && count >= 1) {
-              lastCountShown = count;
-              els.countin.textContent = count;
-              els.countin.classList.add("show");
-              els.countin.classList.remove("pop");
-              void els.countin.offsetWidth; /* restart the pop */
-              els.countin.classList.add("pop");
-              explode(W * (0.2 + Math.random() * 0.6), H * (0.18 + Math.random() * 0.25), pick(PALETTE));
-            }
-          } else if (lastCountShown !== null) {
-            lastCountShown = null;
-            els.countin.classList.remove("show", "pop");
-          }
-
-          /* Ambient fireworks, livelier as midnight nears */
-          if (!reduced && now - lastAmbient > 0) {
-            var gap = left > 3600000 ? 6500 : left > 600000 ? 4200 : 2400;
-            if (now - lastAmbient >= gap && document.visibilityState === "visible") {
-              lastAmbient = now;
-              launchRocket();
-            }
-          }
-        }
-
-        tick();
-        setInterval(tick, 200);
-        /* A welcome volley shortly after load, so the sky feels alive */
-        setTimeout(function () { if (Date.now() < TARGET) volley(3, 260); }, 650);
-
-        /* ---------- Resolution lucky dip ---------- */
-        var RESOLUTIONS = [
-          "Text the lads back within the hour. Every time. No exceptions.",
-          "One proper night out a month — planned, booked, no “we should…” about it.",
-          "Get fitter than last year, even if it's just beating your own park run.",
-          "Learn to cook one dish so well the lads ask for it by name.",
-          "Save a little every payday towards a trip you'll actually take.",
-          "Be the mate who remembers birthdays without a reminder.",
-          "Say yes to the spontaneous plans. The best stories start that way.",
-          "Finally sort the camera roll and print the good ones.",
-          "Call home more. It takes five minutes and it matters.",
-          "Try one thing that scares you a bit — a race, a stage, a cold sea swim.",
-          "Keep Sundays sacred: good food, good people, early night.",
-          "Back yourself at work — ask for the thing you've been putting off."
-        ];
-        var lastResolution = -1;
-        var resText = document.getElementById("resolution-text");
-        var resBtn = document.getElementById("resolution-btn");
-        resBtn.addEventListener("click", function () {
-          var idx;
-          do { idx = Math.floor(Math.random() * RESOLUTIONS.length); } while (idx === lastResolution);
-          lastResolution = idx;
-          resText.textContent = RESOLUTIONS[idx];
-          resText.classList.remove("flip");
-          void resText.offsetWidth;
-          resText.classList.add("flip");
-          resBtn.textContent = "Nah, pick another";
-          var rect = resBtn.getBoundingClientRect();
-          confettiBurst(rect.left + rect.width / 2, rect.top, 26, 2.2);
-        });
-      })();
-    </script>
-  <p style="text-align:center;padding:2rem 1rem 3rem"><a href="game.html" style="color:#ffd166;font-weight:700;font-size:1.1rem">Play Ladrino’s Rarefied →</a></p>
+init();
+</script>
 </body>
 </html>
