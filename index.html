@@ -3,100 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ladrino's Rarefied</title>
-<meta name="claude:search" content="A timed trivia party game. Players get a series of Name a ___ prompts with 25 seconds each and type one answer; rarer answers score more points and lift a hot-air balloon higher through a dusk sky to the stars. Ends with a score, a copyable result and the full list of accepted answers. A rarity quiz, similar in genre to obscure-answer trivia games.">
+<title>Krilli-Notts</title>
+<meta name="claude:search" content="A timed trivia party game. Players get a series of Name a ___ questions with 25 seconds each and type one answer; rarer answers score more points and lift a hot-air balloon higher from a dusk sky up to the stars, past a photo for each scoring tier reached. Each answer is written into a flight log, and the game ends with a score, a copyable result and the full list of accepted answers. A rarity quiz, similar in genre to obscure-answer trivia games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
 <style>
-:root{--ink:#1d1730;--paper:#fff8ee;--muted:#6b6480;--accent:#e4572e;--line:#e6dccb}
+:root{
+  --page:#f8f5ef;--card:#fffdf8;--sunk:#f0ebe2;--line:rgb(38 34 28/.1);
+  --text:#26221c;--text2:#665e52;--text3:#70685c;
+  --accent:#b84716;--accent-hover:#a03d12;--accent-wash:rgb(184 71 22/.1);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ui:"Figtree",system-ui,sans-serif;--display:"Fraunces",Georgia,serif;
+  --travel:300vh;--side:34vw;--ground:96px;--bw:72px;--bh:116px;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:#05040f}
-#sky{position:fixed;left:0;top:0;width:100%;height:800vh;z-index:-3;
-  background:linear-gradient(to top,#f7b267 0,#f4845f 5%,#c06c84 12%,#6c5b7b 24%,#355c7d 40%,#1b2a4e 60%,#0a0820 82%,#05040f 100%);
-  transform:translateY(-700vh);transition:transform 2.6s cubic-bezier(.3,.7,.2,1)}
-#hills{position:absolute;left:0;bottom:0;width:100%;height:22vh;background:#2b1d3a;
-  clip-path:polygon(0 60%,12% 35%,25% 55%,40% 20%,55% 50%,70% 30%,85% 55%,100% 25%,100% 100%,0 100%)}
-#stars{position:fixed;inset:0;z-index:-2;opacity:0;transition:opacity 2.6s;
-  background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);
-  background-size:90px 90px,140px 140px;background-position:10px 20px,60px 90px}
-#balloon{position:fixed;right:6vw;top:34vh;width:70px;z-index:-1;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-14px) rotate(2deg)}}
-#hud{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:16px 20px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-#hud[hidden]{display:none}
-#hud small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-#hud b{font-size:24px;font-variant-numeric:tabular-nums}
-#dots{display:flex;gap:6px}
-#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
-#dots i.done{background:#fff}
-#dots i.now{background:var(--accent)}
-main{max-width:560px;margin:0 auto;padding:4vh 20px 60px}
-.card{background:var(--paper);border-radius:18px;padding:26px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-h1{font-size:clamp(44px,12vw,72px);margin:0;font-style:italic;letter-spacing:-.02em}
-h2{font-size:clamp(26px,7vw,36px);margin:6px 0 10px;line-height:1.1}
-.label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:system-ui,sans-serif}
-p{line-height:1.5;margin:10px 0}
-.muted{color:var(--muted)}
-button,.btn{font:inherit;font-size:19px;padding:13px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;min-height:48px}
-button.ghost{background:transparent;color:var(--ink)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.row{display:flex;gap:10px;margin-top:16px}
-input[type=text]{flex:1;min-width:0;font:inherit;font-size:21px;padding:12px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff}
-#bar{height:8px;border-radius:4px;background:var(--line);margin-top:18px;overflow:hidden}
-#bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
-#bar.low i{background:var(--accent)}
-#msg{min-height:1.5em;margin:12px 0 0;color:var(--accent);font-family:system-ui,sans-serif;font-size:15px}
-.tier{font-size:clamp(30px,9vw,46px);font-style:italic;margin:4px 0}
-.pop{animation:pop .5s cubic-bezier(.3,1.5,.6,1)}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
-.big{font-size:64px;font-variant-numeric:tabular-nums;line-height:1}
-.emoji{font-size:26px;letter-spacing:4px;margin:14px 0}
-details{border-top:1px solid var(--line);padding:12px 0}
-summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}
+body{margin:0;min-height:100vh;overflow-x:hidden;background:#0a0820;color:var(--text);font-family:var(--ui);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.shell{padding:32px 24px 48px}
+.col{max-width:560px;margin:0 auto;padding:24px;background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgb(0 0 0/.16),0 2px 6px rgb(0 0 0/.1);transition:background-color 240ms var(--ease)}
+
+/* status line */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:32px;font-size:13px;color:var(--text2)}
+.top[hidden]{display:none}
+.top .mark{font-weight:500;color:var(--text)}
+.top .status{display:flex;gap:16px}
+
+/* type */
+h1,h2,.tier,.big{font-family:var(--display);font-weight:500;margin:0}
+h1{font-size:48px;line-height:1.08;letter-spacing:-.01em}
+h2{font-size:30px;line-height:1.2}
+.tier{display:flex;align-items:center;gap:12px;font-size:36px;line-height:1.15;letter-spacing:-.01em}
+.big{font-size:60px;line-height:1.08;letter-spacing:-.01em}
+.big small{font-size:24px;color:var(--text3);letter-spacing:0}
+.meta{font-size:13px;color:var(--text2);margin:0 0 8px}
+.lede{font-size:18px;color:var(--text2);margin:16px 0 0}
+.answer{font-size:20px;margin:8px 0 0}
+.note{font-size:14px;color:var(--text2);margin:16px 0 0}
+.dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%}
+.tier .dot{width:12px;height:12px}
+
+/* logbook rows: the signature */
+.log{list-style:none;margin:24px 0 0;padding:0;border-bottom:1px solid var(--line)}
+.log>li,.log>details{border-top:1px solid var(--line)}
+.log>li,.log summary{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;font-size:14px}
+.log .k{color:var(--text2)}
+.log .n{flex:none;width:24px;color:var(--text3)}
+.log .what{flex:1;min-width:0}
+.log .q{display:block;font-size:13px;color:var(--text2)}
+.log .v{flex:none;display:flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
+.log-title{font-size:13px;color:var(--text2);margin:32px 0 0}
+.log-title+.log{margin-top:8px}
+summary{cursor:pointer;list-style:none;border-radius:4px}
 summary::-webkit-details-marker{display:none}
-summary span:first-child{flex:1}
-.answers{max-height:220px;overflow:auto;margin:10px 0 0;padding:0;list-style:none;font-family:system-ui,sans-serif;font-size:15px}
-.answers li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px}
-.answers li.you{background:#ffe3d6;font-weight:600}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-.file{font-family:system-ui,sans-serif;font-size:14px;margin-top:22px}
-@media (prefers-reduced-motion:reduce){#sky,#stars{transition:none}#balloon,.pop{animation:none}}
+.answers{list-style:none;margin:0 0 12px 24px;padding:8px;max-height:240px;overflow:auto;background:var(--sunk);border-radius:8px;font-size:14px}
+.answers li{display:flex;justify-content:space-between;gap:16px;padding:4px 8px;border-radius:4px}
+.answers li span:first-child{display:flex;align-items:center;gap:8px}
+.answers .you{background:var(--accent-wash);font-weight:500}
+
+/* controls */
+.row{display:flex;gap:8px;margin-top:24px}
+button{font:500 16px/1 var(--ui);height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:var(--card);cursor:pointer;transition:background-color 120ms var(--ease),transform 120ms var(--ease)}
+button:hover{background:var(--accent-hover)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button.quiet{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+button.quiet:hover{background:var(--sunk)}
+input[type=text]{flex:1;min-width:0;height:44px;padding:0 12px;font:400 16px/1 var(--ui);color:var(--text);background:var(--card);border:0;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow 120ms var(--ease)}
+input[type=text]::placeholder{color:var(--text3)}
+input[type=text]:focus{outline:0;box-shadow:inset 0 0 0 2px var(--accent)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.timer{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--text2)}
+#bar{flex:1;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
+#bar i{display:block;height:100%;background:var(--text);transform-origin:left}
+#bar.low i{background:var(--accent)}
+#secs{flex:none;width:32px;text-align:right}
+#msg{min-height:20px;margin:12px 0 0;font-size:14px;line-height:20px;color:var(--accent)}
+.marks{display:flex;gap:4px;margin-top:16px}
+.marks i{width:16px;height:16px;border-radius:4px}
+.file{font-size:14px;color:var(--text2);margin-top:24px}
+
+/* the sky: the whole world scrolls down as the balloon climbs */
+#sky{position:fixed;left:0;bottom:0;width:100%;height:calc(100lvh + var(--travel));z-index:-3;
+  background:linear-gradient(to top,#f7b267 0,#f4845f 6%,#c06c84 16%,#6c5b7b 30%,#355c7d 48%,#1b2a4e 68%,#0a0820 88%,#05040f 100%);
+  transform:translateY(calc(var(--f,0)*var(--travel)));transition:transform 2400ms var(--ease);will-change:transform}
+.hills{position:absolute;left:0;right:0;bottom:0;height:var(--ground);background:#2b1d3a;
+  clip-path:polygon(0 55%,12% 30%,25% 60%,40% 15%,55% 55%,70% 25%,85% 60%,100% 20%,100% 100%,0 100%)}
+.photo{position:absolute;left:calc(50% + var(--s)*var(--side));bottom:calc(var(--ground) - 32px + var(--a)*var(--travel));
+  width:clamp(140px,20vw,220px);height:auto;transform:translateX(-50%);opacity:0;transition:opacity 240ms var(--ease)}
+.photo.show{opacity:1}
+#stars{position:fixed;inset:0;z-index:-2;opacity:calc((var(--f,0) - .35)/.65);transition:opacity 2400ms var(--ease);
+  background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);
+  background-size:88px 104px,136px 152px;background-position:12px 20px,60px 88px}
+#balloon{position:fixed;z-index:-1;left:calc(50% - var(--bw)/2);bottom:calc(var(--ground) - 32px);width:var(--bw);height:var(--bh)}
+
+.enter{animation:enter 240ms var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:720px){
+  :root{--side:26vw;--ground:72px;--bw:56px;--bh:90px}
+  .shell{padding:16px 16px 32px}
+  .col{padding:20px}
+  .top{margin-bottom:24px}
+  .top .mark{display:none}
+  h1{font-size:36px}
+  h2{font-size:24px}
+  .tier{font-size:30px}
+  .big{font-size:48px}
+  .row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  #sky,#stars,.photo,button{transition:none}
+  .enter{animation-name:fade}
+  @keyframes fade{from{opacity:0}}
+}
 </style>
 </head>
 <body>
-<div id="sky"><div id="hills"></div></div>
-<div id="stars"></div>
-<svg id="balloon" viewBox="0 0 70 110" aria-hidden="true">
-  <ellipse cx="35" cy="36" rx="30" ry="34" fill="#e4572e"/>
-  <path d="M35 2c-12 10-12 58 0 68M35 2c12 10 12 58 0 68" fill="none" stroke="#fff8ee" stroke-width="3"/>
-  <path d="M18 64l10 26M52 64L42 90" stroke="#fff8ee" stroke-width="2"/>
-  <rect x="26" y="90" width="18" height="14" rx="3" fill="#7a4a2b"/>
-</svg>
-<div id="hud" hidden>
-  <div><small>Altitude</small><b id="alt">0 m</b></div>
-  <div id="dots"></div>
-  <div style="text-align:right"><small>Score</small><b id="score">0</b></div>
+<div id="sky" aria-hidden="true">
+  <img class="photo" data-tier="1" src="photos/6.webp" alt="" style="--a:0.1;--s:-1">
+  <img class="photo" data-tier="2" src="photos/5.webp" alt="" style="--a:0.25;--s:1">
+  <img class="photo" data-tier="3" src="photos/4.webp" alt="" style="--a:0.4;--s:-1">
+  <img class="photo" data-tier="4" src="photos/3.webp" alt="" style="--a:0.6;--s:1">
+  <img class="photo" data-tier="5" src="photos/2.webp" alt="" style="--a:0.8;--s:-1">
+  <img class="photo" data-tier="6" src="photos/1.webp" alt="" style="--a:1.0;--s:1">
+  <div class="hills"></div>
 </div>
-<main id="app"></main>
+<div id="stars" aria-hidden="true"></div>
+<svg id="balloon" viewBox="0 0 40 64" aria-hidden="true">
+  <ellipse cx="20" cy="20" rx="18" ry="20" fill="#fffdf8"/>
+  <path d="M20 0c-8 7-8 33 0 40M20 0c8 7 8 33 0 40" fill="none" stroke="#e8642c" stroke-width="2"/>
+  <path d="M8 35l7 15M32 35l-7 15" stroke="#fffdf8" stroke-width="1.5"/>
+  <rect x="14" y="50" width="12" height="10" rx="2" fill="#b84716"/>
+</svg>
+<div class="shell">
+  <div class="col">
+    <header class="top" id="hud" hidden>
+      <span class="mark">Krilli-Notts</span>
+      <span class="status"><span id="qn"></span><span><span id="score">0</span> points</span></span>
+    </header>
+    <main id="app"></main>
+  </div>
+</div>
 
 <script>
-const GAME_NAME = "Ladrino's Rarefied";
+const GAME_NAME = "Krilli-Notts";
 const M_PER_POINT = 1000;
+/* emoji appear only in the copied result text, never on screen */
 const TIERS = {
-  1:{name:'Common Ground',pts:1, color:'#9c7b54',emoji:'🟫',line:'The first thing most people would say.'},
-  2:{name:'False Summit', pts:2.5, color:'#d9822b',emoji:'🟧',line:'It felt clever. Everyone else thought so too.'},
-  3:{name:'Treetops',     pts:4, color:'#4f9d69',emoji:'🟩',line:'A solid answer, with plenty of company.'},
-  4:{name:'Cloud Line',   pts:6, color:'#8aa6c1',emoji:'⬜',line:'Above the crowd. Not many came up with that.'},
-  5:{name:'Thin Air',     pts:8, color:'#3d6fb6',emoji:'🟦',line:'Very few people get up here.'},
-  6:{name:'Starlight',    pts:10,color:'#d9a400',emoji:'⭐',line:'About as high as this prompt goes.'}
+  1:{name:'Shuuuuuush',pts:1,  color:'#d9763f',bg:'#f5c6ab',emoji:'🟫',line:'The first thing most people would say'},
+  2:{name:"Full bakwees",pts:2.5,color:'#e0a030',bg:'#f7dba6',emoji:'🟧',line:'It felt clever. Everyone else thought so too.'},
+  3:{name:'Not horror',   pts:4,  color:'#bfa91f',bg:'#f3e8a6',emoji:'🟩',line:'A solid answer, with plenty of company'},
+  4:{name:'Noice',        pts:6,  color:'#8fb84a',bg:'#d6e9b3',emoji:'⬜',line:'Above the crowd. Not many came up with that.'},
+  5:{name:'Gagging for it',pts:8,  color:'#3f9e5c',bg:'#afdfb7',emoji:'🟦',line:'Very few people get up here'},
+  6:{name:"W's in the chat",pts:10, color:'#d9a400',bg:'#f6d255',emoji:'⭐',line:'About as high as this question goes'}
 };
-const MISS = {name:'Grounded',pts:0,color:'#555',emoji:'⬛',line:'The clock ran out before anything took off.'};
+const MISS = {name:'Grounded',pts:0,color:'#c2553f',bg:'#f1b9ad',emoji:'⬛',line:'The clock ran out before anything took off'};
 const STORE = 'rarefied.questions';
+const SAVE = 'krillinotts.run.v1';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Math.round(n).toLocaleString('en-GB');
+const tierOf = x => x.answer ? TIERS[x.answer.tier] : MISS;
+const dot = t => `<i class="dot" style="background:${t.color}"></i>`;
 
-let data = null, run = null, raf = 0, shownAlt = 0;
+let data = null, run = null, raf = 0;
 
 /* ---------- questions file ---------- */
 function validate(d) {
@@ -110,6 +182,10 @@ function validate(d) {
   return d;
 }
 async function init() {
+  if (/[?&#]reset\b/.test(location.search + location.hash)) {
+    try { localStorage.removeItem(SAVE); } catch (_) {}
+    history.replaceState(null, '', location.pathname);
+  }
   try {
     const r = await fetch('questions.json', {cache: 'no-store'});
     if (!r.ok) throw 0;
@@ -119,7 +195,7 @@ async function init() {
     if (e instanceof Error && e.message && !(e instanceof TypeError) && !(e instanceof SyntaxError)) return home(e.message);
     if (e instanceof SyntaxError) return home('questions.json is not valid JSON: ' + e.message);
   }
-  home();
+  if (!data || !resume()) home();
 }
 function pickFile(file) {
   file.text().then(t => {
@@ -129,43 +205,72 @@ function pickFile(file) {
   }).catch(e => home('Could not use that file: ' + e.message));
 }
 
-/* ---------- scene ---------- */
-function setScene(frac) {
-  frac = Math.max(0, Math.min(1, frac));
-  $('#sky').style.transform = `translateY(${-700 * (1 - frac)}vh)`;
-  $('#stars').style.opacity = Math.max(0, (frac - .35) / .65);
+/* ---------- altimeter ---------- */
+const count = () => data ? Math.min(data.promptsPerRun || 7, data.prompts.length) : 0;
+function showPhotos(tier) {
+  document.querySelectorAll('.photo').forEach(p => p.classList.toggle('show', +p.dataset.tier <= tier));
 }
-function countAlt(to) {
-  const from = shownAlt, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 2400;
-  const step = now => {
-    const k = Math.min(1, (now - t0) / dur);
-    shownAlt = from + (to - from) * (1 - Math.pow(1 - k, 3));
-    $('#alt').textContent = fmt(shownAlt) + ' m';
-    if (k < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+function tint(bg) { $('.col').style.backgroundColor = bg; }
+function setScene(frac) {
+  document.documentElement.style.setProperty('--f', Math.max(0, Math.min(1, frac)));
 }
 function hud() {
   $('#hud').hidden = !run;
   if (!run) return;
   $('#score').textContent = run.score;
-  $('#dots').innerHTML = run.prompts.map((_, i) =>
-    `<i class="${i < run.results.length ? 'done' : i === run.i ? 'now' : ''}"></i>`).join('');
+  $('#qn').textContent = run.i < run.prompts.length ? `Question ${run.i + 1} of ${run.prompts.length}` : 'Flight complete';
+}
+/* one ruled logbook line per answer given so far */
+function logRows(results) {
+  return results.map((x, i) => { const t = tierOf(x); return `<li>
+    <span class="n">${i + 1}</span>
+    <span class="what">${x.answer ? esc(x.answer.name) : 'No answer'}</span>
+    <span class="v">${dot(t)}${t.name} · +${t.pts}</span></li>`; }).join('');
+}
+
+/* ---------- saved game ----------
+   One go per browser. Progress is saved after every step, so a refresh resumes on the same
+   question with the same clock, and a finished game reopens on its results.
+   Opening the page with ?reset on the end of the address clears the saved game. */
+const sig = () => data.prompts.map(p => p.text).join('|');
+function save(phase) {
+  try {
+    localStorage.setItem(SAVE, JSON.stringify({sig: sig(), phase, order: run.order, t0: run.t0,
+      results: run.results.map(x => ({a: x.answer ? x.answer.name : null, typed: x.typed}))}));
+  } catch (_) {}
+}
+function resume() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (_) { return false; }
+  if (!s || s.sig !== sig() || !Array.isArray(s.order) || !Array.isArray(s.results)) return false;
+  const prompts = s.order.map(i => data.prompts[i]);
+  if (prompts.some(p => !p) || s.results.length > prompts.length) return false;
+  const results = s.results.map((r, i) => ({prompt: prompts[i], typed: r.typed,
+    answer: r.a ? prompts[i].answers.find(a => a.name === r.a) || null : null}));
+  run = {prompts, order: s.order, results, i: results.length, t0: s.t0 || null,
+    score: results.reduce((n, x) => n + tierOf(x).pts, 0), max: prompts.length * 10, secs: data.secondsPerPrompt || 25};
+  if (s.phase === 'done' || (s.phase !== 'landed' && run.i >= prompts.length)) finish();
+  else if (s.phase === 'landed' && run.i > 0) showResult();
+  else ask();
+  return true;
 }
 
 /* ---------- screens ---------- */
 function home(error) {
-  cancelAnimationFrame(raf); run = null; shownAlt = 0; hud(); setScene(0);
-  const n = data ? Math.min(data.promptsPerRun || 7, data.prompts.length) : 0;
-  app.innerHTML = `<div class="card">
+  cancelAnimationFrame(raf); run = null; hud(); setScene(0); showPhotos(0); tint('');
+  const n = count(), secs = data ? data.secondsPerPrompt || 25 : 0;
+  app.innerHTML = `<div class="enter">
     <h1>${esc(GAME_NAME)}</h1>
-    <p class="label">Rarer answers rise higher</p>
-    ${data ? `<p>${n} prompt${n === 1 ? '' : 's'}, ${data.secondsPerPrompt || 25} seconds each, one answer per prompt.
-      The obvious answer barely leaves the ground. The one almost nobody thinks of takes you to the stars.</p>
+    ${data ? `<p class="lede">One answer per question. The answer the fewest people would think of flies highest.</p>
+      <ul class="log">
+        <li><span class="k">Questions</span><span class="v">${n}</span></li>
+        <li><span class="k">Time per question</span><span class="v">${secs} seconds</span></li>
+        <li><span class="k">Maximum score</span><span class="v">${n * 10}</span></li>
+      </ul>
       <div class="row"><button id="go">Lift off</button></div>`
-    : `<p>No questions loaded yet. Choose your <b>questions.json</b> file to start.</p>`}
+    : `<p class="lede">No questions loaded yet. Choose your questions.json file to start.</p>`}
     ${error ? `<p id="msg" role="alert">${esc(error)}</p>` : ''}
-    ${data ? '' : `<p class="file muted"><label>Questions file:
+    ${data ? '' : `<p class="file"><label>Questions file
       <input type="file" id="file" accept=".json,application/json"></label></p>`}
   </div>`;
   if (!data) $('#file').onchange = e => e.target.files[0] && pickFile(e.target.files[0]);
@@ -176,46 +281,52 @@ function start() {
   const pool = data.prompts.slice();
   if (data.shuffle) for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const prompts = pool.slice(0, Math.min(data.promptsPerRun || 7, pool.length));
-  run = {prompts, i: 0, score: 0, results: [], max: prompts.length * 10, secs: data.secondsPerPrompt || 25};
+  run = {prompts, order: prompts.map(p => data.prompts.indexOf(p)), t0: null, i: 0, score: 0, results: [], max: prompts.length * 10, secs: data.secondsPerPrompt || 25};
   ask();
 }
 
 function ask() {
   const p = run.prompts[run.i];
   let pending = null;
-  hud();
-  app.innerHTML = `<div class="card pop">
-    <div class="label">Prompt ${run.i + 1} of ${run.prompts.length}</div>
+  hud(); setScene(0); showPhotos(0); tint('');
+  app.innerHTML = `<div class="enter">
     <h2>${esc(p.text)}</h2>
     <form class="row" id="f" autocomplete="off">
-      <input type="text" id="in" aria-label="Your answer" placeholder="Type one answer" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <input type="text" id="in" aria-label="Your answer" placeholder="One answer" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button id="sub" disabled>Rise</button>
     </form>
-    <div id="bar"><i></i></div>
-    <p class="muted" style="margin:8px 0 0;font-family:system-ui,sans-serif;font-size:14px"><span id="secs">${run.secs}</span> seconds left</p>
+    <div class="timer"><div id="bar"><i></i></div><span id="secs" aria-label="seconds left">${run.secs} s</span></div>
     <p id="msg" aria-live="polite"></p>
+    ${run.results.length ? `<p class="log-title">Log so far</p><ul class="log">${logRows(run.results)}</ul>` : ''}
   </div>`;
   const input = $('#in'), msg = $('#msg');
   input.focus();
-  input.oninput = () => { $('#sub').disabled = !input.value.trim(); };
+  input.oninput = () => {
+    $('#sub').disabled = !input.value.trim();
+    if (pending && input.value !== pending.name) { pending = null; msg.textContent = ''; }
+  };
   $('#f').onsubmit = e => {
     e.preventDefault();
     const raw = input.value.trim();
     if (!raw) return;
-    if (pending && norm(raw) === norm(pending.name)) return land(pending, raw);
+    if (pending && raw === pending.name) return land(pending, raw);
     const m = match(p, raw);
-    if (!m) { pending = null; msg.textContent = `No match for “${raw}”. Keep trying, the clock is still running.`; return; }
+    if (!m) { pending = null; msg.textContent = `No match for “${raw}”. Try again, the clock is still running.`; return; }
     if (m.exact) return land(m.answer, raw);
     pending = m.answer; input.value = m.answer.name;
-    msg.textContent = `Did you mean “${m.answer.name}”? Press Enter again to confirm, or edit it.`;
+    msg.textContent = `${raw} → ${m.answer.name}. Press Enter to confirm, or edit to cancel.`;
   };
-  const t0 = Date.now(), total = run.secs * 1000;
+  const t0 = run.t0 || (run.t0 = Date.now()), total = run.secs * 1000;
+  save('ask');
   const tick = () => {
     const left = total - (Date.now() - t0);
-    if (left <= 0) return land(null, input.value.trim());
+    if (left <= 0) {   // time is up: submit whatever is in the box
+      const raw = input.value.trim(), m = raw ? match(p, raw) : null;
+      return land(m ? m.answer : null, raw);
+    }
     $('#bar i').style.transform = `scaleX(${left / total})`;
     $('#bar').classList.toggle('low', left < 5000);
-    $('#secs').textContent = Math.ceil(left / 1000);
+    $('#secs').textContent = Math.ceil(left / 1000) + ' s';
     raf = requestAnimationFrame(tick);
   };
   cancelAnimationFrame(raf); tick();
@@ -223,47 +334,55 @@ function ask() {
 
 function land(answer, typed) {
   cancelAnimationFrame(raf);
-  const p = run.prompts[run.i], t = answer ? TIERS[answer.tier] : MISS;
-  run.score += t.pts;
-  run.results.push({prompt: p, answer, typed});
-  run.i++;
-  hud(); setScene(run.score / run.max); countAlt(run.score * M_PER_POINT);
+  run.score += (answer ? TIERS[answer.tier] : MISS).pts;
+  run.results.push({prompt: run.prompts[run.i], answer, typed});
+  run.i++; run.t0 = null;
+  save('landed');
+  showResult();
+}
+
+/* the card for the answer just given (also what a refresh comes back to) */
+function showResult() {
+  cancelAnimationFrame(raf);
+  const x = run.results[run.results.length - 1], answer = x.answer, t = tierOf(x);
   const last = run.i >= run.prompts.length;
-  app.innerHTML = `<div class="card pop" aria-live="polite">
-    <div class="label">${answer ? 'You reached' : 'Out of time'}</div>
-    <div class="tier" style="color:${t.color}">${t.name}</div>
-    <p style="font-size:22px;margin:4px 0">${answer ? '“' + esc(answer.name) + '”' : '—'}</p>
-    <p><b>+${t.pts} point${t.pts === 1 ? '' : 's'}</b>${answer ? ` · up ${fmt(t.pts * M_PER_POINT)} m` : ''}</p>
-    <p class="muted">${esc(answer && answer.fact ? answer.fact : t.line)}</p>
-    <div class="row"><button id="next">${last ? 'See results' : 'Next prompt'}</button></div>
+  hud(); setScene(t.pts / 10); showPhotos(answer ? answer.tier : 0); tint(t.bg);
+  app.innerHTML = `<div class="enter" aria-live="polite">
+    <div class="tier">${t.name}</div>
+    <p class="answer">${answer ? esc(answer.name) : 'No answer'}</p>
+    <ul class="log">
+      <li><span class="k">This round</span><span class="v">+${t.pts}</span></li>
+      <li><span class="k">Total</span><span class="v">${run.score}</span></li>
+    </ul>
+    <div class="row"><button id="next">${last ? 'See the log' : 'Next question'}</button></div>
   </div>`;
   $('#next').onclick = last ? finish : ask;
   $('#next').focus();
 }
 
 function finish() {
-  const r = run, emojis = r.results.map(x => (x.answer ? TIERS[x.answer.tier] : MISS).emoji).join('');
-  const share = `${GAME_NAME}\n${r.score}/${r.max} · ${fmt(r.score * M_PER_POINT)} m\n\n${emojis}`;
-  hud();
-  app.innerHTML = `<div class="card pop">
-    <div class="label">Flight complete</div>
-    <div class="big">${r.score}<span style="font-size:24px" class="muted"> / ${r.max}</span></div>
-    <p>Peak altitude <b>${fmt(r.score * M_PER_POINT)} m</b></p>
-    <div class="emoji" aria-hidden="true">${emojis}</div>
-    <div class="row"><button id="copy">Copy result</button><button class="ghost" id="again">Play again</button></div>
-    <p class="label" style="margin-top:28px">Your answers · tap a row to see every accepted answer</p>
-    ${r.results.map((x, i) => {
-      const t = x.answer ? TIERS[x.answer.tier] : MISS;
+  const r = run, emojis = r.results.map(x => tierOf(x).emoji).join('');
+  const share = `${GAME_NAME}\n${r.score}/${r.max}\n\n${emojis}`;
+  cancelAnimationFrame(raf); save('done');
+  hud(); tint('');
+  app.innerHTML = `<div class="enter">
+    <p class="meta">Flight log</p>
+    <div class="big">${r.score}<small> / ${r.max}</small></div>
+    <div class="marks" aria-hidden="true">${r.results.map(x => `<i style="background:${tierOf(x).color}" title="${tierOf(x).name}"></i>`).join('')}</div>
+    <div class="row"><button id="copy">Copy result</button></div>
+    <p class="log-title">Open a line to see every accepted answer</p>
+    <div class="log">${r.results.map((x, i) => {
+      const t = tierOf(x);
       const list = x.prompt.answers.slice().sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
       return `<details><summary>
-          <span><span class="muted">${i + 1}. ${esc(x.prompt.text)}</span><br><b>${x.answer ? esc(x.answer.name) : 'No answer'}</b></span>
-          <b style="color:${t.color}">+${t.pts}</b></summary>
+          <span class="n">${i + 1}</span>
+          <span class="what"><span class="q">${esc(x.prompt.text)}</span>${x.answer ? esc(x.answer.name) : 'No answer'}</span>
+          <span class="v">${dot(t)}+${t.pts}</span></summary>
         <ul class="answers">${list.map(a => `<li class="${a === x.answer ? 'you' : ''}">
-          <span><span class="dot" style="background:${TIERS[a.tier].color}"></span>${esc(a.name)}${a === x.answer ? ' (you)' : ''}</span>
+          <span>${dot(TIERS[a.tier])}${esc(a.name)}${a === x.answer ? ' (you)' : ''}</span>
           <span>${TIERS[a.tier].pts}</span></li>`).join('')}</ul></details>`;
-    }).join('')}
+    }).join('')}</div>
   </div>`;
-  $('#again').onclick = () => home();
   $('#copy').onclick = async e => {
     try { await navigator.clipboard.writeText(share); e.target.textContent = 'Copied'; }
     catch (_) { e.target.textContent = 'Copy failed'; }
@@ -271,10 +390,14 @@ function finish() {
 }
 
 /* ---------- answer matching ---------- */
-function norm(s) {
-  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/^\s*(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+/* matcher:start (tests/match.test.mjs loads everything between these two markers) */
+/* Clean-up applied to the guess, every answer name and every alias. */
+function clean(s) {
+  return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ').replace(/['’‘`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+    .replace(/^the /, '');
 }
+/* Plain Levenshtein: insert, delete and substitute cost 1, so a swapped pair costs 2. */
 function dist(a, b) {
   let prev = Array.from({length: b.length + 1}, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -285,56 +408,41 @@ function dist(a, b) {
   }
   return prev[b.length];
 }
+const dropS = s => s.endsWith('s') ? s.slice(0, -1) : s;
+const typosAllowed = len => len <= 4 ? 0 : len <= 7 ? 1 : len <= 11 ? 2 : 3;
+/* Word-by-word check, used only when both sides have the same number of words (2 or more). */
+function wordsOk(g, c) {
+  const gw = g.split(' '), cw = c.split(' ');
+  if (gw.length < 2 || gw.length !== cw.length) return true;
+  return gw.every((w, i) => {
+    const last = i === gw.length - 1;
+    const d = last ? dist(dropS(w), dropS(cw[i])) : dist(w, cw[i]);
+    if (w.length <= 4) return d === 0;
+    if (w.length === 5) return d <= 1;
+    if (w.length <= 7) return d <= 1 || (d === 2 && w.slice(0, 2) === cw[i].slice(0, 2));
+    return d <= 2;
+  });
+}
+/* Returns {answer, exact} or null. exact is true only when the cleaned guess equals an
+   answer's main name; alias and typo matches come back with exact false and need confirming.
+   A prompt with "typos": false accepts names and aliases only when spelled exactly. */
 function match(p, raw) {
-  const n = norm(raw);
-  if (!n) return null;
-  for (const a of p.answers)
-    if ([a.name, ...(a.aliases || [])].some(x => norm(x) === n)) return {answer: a, exact: true};
-  if (p.lenient) return lenientMatch(p, raw);
-  if (n.length < 4) return null;
-  const limit = n.length >= 8 ? 2 : 1;
-  let best = null, bestD = limit + 1, tie = false;
-  for (const a of p.answers) {
-    const d = Math.min(...[a.name, ...(a.aliases || [])].map(x => dist(n, norm(x))));
-    if (d < bestD) { best = a; bestD = d; tie = false; }
-    else if (d === bestD && d <= limit) tie = true;
+  const g = clean(raw);
+  if (!g) return null;
+  for (const a of p.answers) if (clean(a.name) === g) return {answer: a, exact: true};
+  const strict = p.typos === false, limit = strict ? 0 : typosAllowed(g.length);
+  let best = null, bestD = Infinity, bestR = Infinity;
+  for (const a of p.answers) for (const v of [a.name, ...(a.aliases || [])]) {
+    const c = clean(v);
+    if (!c) continue;
+    const d = strict ? (c === g ? 0 : Infinity) : dist(dropS(g), dropS(c));
+    if (d > limit || !wordsOk(g, c)) continue;
+    const r = d / Math.max(g.length, c.length);
+    if (d < bestD || (d === bestD && r < bestR)) { best = a; bestD = d; bestR = r; }
   }
-  return best && !tie ? {answer: best, exact: false} : null;
+  return best ? {answer: best, exact: false} : null;
 }
-
-/* Forgiving matching for prompts marked "lenient": true. Ignores filler words, accepts a
-   distinctive word or the start of a name, and allows more typos. Anything that is not an
-   exact hit still goes through the "did you mean" confirm step; ambiguous input is rejected. */
-function words(s) {
-  return String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/['’]/g, '').replace(/\bsaint\b/g, 'st').replace(/\brd\b/g, 'road').replace(/[^a-z0-9]+/g, ' ')
-    .replace(/\b(the|of|school|college|sixth form|xi|team)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
-}
-function lenientMatch(p, raw) {
-  const w = words(raw), n = w.join('');
-  if (n.length < 3) return null;
-  const lim = Math.max(1, Math.floor(n.length / 4));
-  let best = null, bestD = Infinity, tie = false;
-  for (const a of p.answers) {
-    let d = Infinity;
-    for (const v of [a.name, ...(a.aliases || [])]) {
-      const vw = words(v), vn = vw.join('');
-      if (!vn) continue;
-      const fd = dist(n, vn);
-      if (fd <= lim) d = Math.min(d, fd);
-      if (n.length >= 4 && vn.startsWith(n)) d = Math.min(d, 0.75);
-      if (w.length === 1) for (const t of vw) {
-        if (t.length < 4) continue;
-        if (t === n) d = Math.min(d, 0.5);
-        else if (n.length >= 4 && t.startsWith(n)) d = Math.min(d, 0.75);
-        else if (n.length >= 5 && dist(n, t) <= lim) d = Math.min(d, dist(n, t) + 0.5);
-      }
-    }
-    if (d < bestD) { best = a; bestD = d; tie = false; }
-    else if (d === bestD && d < Infinity) tie = true;
-  }
-  return best && !tie ? {answer: best, exact: bestD === 0} : null;
-}
+/* matcher:end */
 
 init();
 </script>
