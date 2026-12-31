@@ -311,7 +311,12 @@ function ask() {
     if (!raw) return;
     if (pending && raw === pending.name) return land(pending, raw);
     const m = match(p, raw);
-    if (!m) { pending = null; msg.textContent = `No match for “${raw}”. Try again, the clock is still running.`; return; }
+    if (!m || !m.answer) {
+      pending = null;
+      msg.textContent = m ? `“${raw}” fits more than one answer. Add another word, the clock is still running.`
+                          : `No match for “${raw}”. Try again, the clock is still running.`;
+      return;
+    }
     if (m.exact) return land(m.answer, raw);
     pending = m.answer; input.value = m.answer.name;
     msg.textContent = `${raw} → ${m.answer.name}. Press Enter to confirm, or edit to cancel.`;
@@ -430,6 +435,7 @@ function match(p, raw) {
   const g = clean(raw);
   if (!g) return null;
   for (const a of p.answers) if (clean(a.name) === g) return {answer: a, exact: true};
+  if (p.lenient && p.typos !== false) return lenientMatch(p, g);
   const strict = p.typos === false, limit = strict ? 0 : typosAllowed(g.length);
   let best = null, bestD = Infinity, bestR = Infinity;
   for (const a of p.answers) for (const v of [a.name, ...(a.aliases || [])]) {
@@ -441,6 +447,43 @@ function match(p, raw) {
     if (d < bestD || (d === bestD && r < bestR)) { best = a; bestD = d; bestR = r; }
   }
   return best ? {answer: best, exact: false} : null;
+}
+
+/* ---- forgiving matching, only for prompts marked "lenient": true ----
+   On top of the rules above: a swapped pair of letters is one typo, four-letter guesses get
+   one typo, filler words (school, college, grammar...) are ignored, the per-word check is off,
+   and a one-word guess may match any single word (4+ letters) of a name or alias.
+   If the best fit belongs to more than one answer it returns {answer: null, ambiguous: true}. */
+function swapDist(a, b) {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+const lenientAllowed = len => len <= 3 ? 0 : len <= 7 ? 1 : len <= 11 ? 2 : 3;
+const FILLER = new Set(['the', 'of', 'school', 'college', 'grammar', 'sixth', 'form', 'xi']);
+const core = s => s.split(' ').filter(w => !FILLER.has(w)).join(' ');
+function lenientMatch(p, g) {
+  const gc = core(g), oneWord = gc.length >= 4 && !gc.includes(' ');
+  const near = (x, y) => { const d = swapDist(dropS(x), dropS(y)); return d <= lenientAllowed(x.length) ? d : Infinity; };
+  let best = Infinity, hits = [];
+  for (const a of p.answers) {
+    let s = Infinity;
+    for (const v of [a.name, ...(a.aliases || [])]) {
+      const c = clean(v), cc = core(c);
+      if (!c) continue;
+      if (c === g) s = -1;                                  // exact alias beats everything
+      s = Math.min(s, near(g, c));
+      if (gc && cc) s = Math.min(s, near(gc, cc));
+      if (oneWord) for (const w of cc.split(' ')) if (w.length >= 4) s = Math.min(s, near(gc, w));
+    }
+    if (s < best) { best = s; hits = [a]; } else if (s === best && s < Infinity) hits.push(a);
+  }
+  if (!hits.length) return null;
+  return hits.length > 1 ? {answer: null, ambiguous: true} : {answer: hits[0], exact: false};
 }
 /* matcher:end */
 

@@ -57,3 +57,40 @@ test('"typos": false accepts only exact spellings', () => {
   assert.equal(match(p, 'messages'), null);
   assert.equal(match({...p, typos: true}, 'messagee').answer.name, 'Message');
 });
+
+// ---- lenient matching, on the real schools question ----
+const data = JSON.parse(readFileSync(new URL('../questions.json', import.meta.url), 'utf8'));
+const schools = data.prompts.find(p => p.lenient);
+const school = g => { const m = match(schools, g); return !m ? null : m.ambiguous ? 'AMBIGUOUS' : m.answer.name; };
+
+test('only the schools question is lenient', () => {
+  assert.deepEqual(data.prompts.map(p => !!p.lenient), [false, false, false, true, false]);
+});
+const lenientCases = {
+  'cryodon': 'Trinity Croydon', 'croydon': 'Trinity Croydon', 'macclesfield': "King's Macclesfield",
+  'worksop': 'Worksop College', 'wawrick': 'Warwick', 'solihul': 'Solihull', 'bromsgove': 'Bromsgrove',
+  'pocklinton': 'Pocklington', 'trent school': 'Trent College', 'warwick college': 'Warwick',
+  'birmingham': "King Edward's Birmingham", 'york': "St Peter's York", 'henry': 'Bablake and King Henry VIII',
+  'vesey': "Bishop Vesey's", 'colchestre': 'RGS Colchester', 'loughborough grammer': 'Loughborough Grammar',
+  'loughborough high school': 'Loughborough High', 'abbotsholm': 'Abbotsholme', 'eastborne': 'Eastbourne College',
+  'ons': 'Old Nottinghamians XI', 'nccc': 'NCCC U15', 'stratford': 'King Edward VI Stratford',
+  // words that fit more than one school
+  'king': 'AMBIGUOUS', 'kings': 'AMBIGUOUS', 'loughborough': 'AMBIGUOUS', 'marys': 'AMBIGUOUS',
+  'notts': 'AMBIGUOUS', 'edwards': 'AMBIGUOUS',
+  // nothing to go on
+  'school': null, 'college': null, 'st': null, 'kes': null, 'eton': null, 'zzzz': null,
+};
+for (const [guess, want] of Object.entries(lenientCases))
+  test(`lenient: ${guess} → ${want}`, () => assert.equal(school(guess), want));
+
+test('lenient: exact names score instantly, everything else waits for confirmation', () => {
+  for (const a of schools.answers) assert.equal(match(schools, a.name).exact, true, a.name);
+  assert.equal(match(schools, 'croydon').exact, false);
+  for (const a of schools.answers) for (const v of a.aliases || []) assert.equal(school(v), a.name, v);
+});
+test('strict questions are unchanged by the lenient rules', () => {
+  assert.equal(got('cyprsu'), 'Cyprus');        // only via the trailing-s rule
+  assert.equal(got('kneya'), null);             // a swap still costs 2
+  assert.equal(got('zealand'), null);           // one word of a longer name is not enough
+  assert.equal(got('nemo'), null);
+});
